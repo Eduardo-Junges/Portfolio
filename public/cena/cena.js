@@ -134,6 +134,8 @@
       ultCam = null, degradou = false, fpsAcc = [], pend = true, rodando = false, ult = 0,
       metricas = { primeiroQuadro: null, comTextura: null };
   var KEY = 'nx-site-cena';
+  // câmera ligada à rolagem da home: alvo 0..1 (null = desligada) e o valor amortecido que é desenhado
+  var rolAlvo = null, rol = 0, ROL_VOO = 0.7, ROL_AMORT = 160;
 
   function cria(tipo, src, erros) {
     var s = gl.createShader(tipo); gl.shaderSource(s, src); gl.compileShader(s);
@@ -261,8 +263,23 @@
      embaixo. `curv` = raio angular do planeta (maior = horizonte mais reto). Bisseção. */
   /* Visão geral (a home): o sistema inteiro visto de cima e de lado, o Sol fora do centro. */
   function alvoGeral() { return { th: 0.55, R: 21, H: 9.5, F: [0, 0, 0], sx: desloc[0], sy: desloc[1] - 0.1, fov: 46 }; }
+  function suave(a, b, x) { return (1 - Math.cos(Math.PI * clamp((x - a) / (b - a), 0, 1))) / 2; }
+  function misturaCam(a, b, e) {
+    return { th: a.th + angR(b.th, a.th) * e, R: lerp(a.R, b.R, e), H: lerp(a.H, b.H, e), F: lerp3(a.F, b.F, e),
+             sx: lerp(a.sx, b.sx, e), sy: lerp(a.sy, b.sy, e), fov: lerp(a.fov, b.fov, e), luz: lerp(a.luz, b.luz, e) };
+  }
+  /* Cena da home: visão geral -> close de Saturno (0..ROL_VOO) -> recuo até ver o sistema de cima (..1).
+     Seno e não cúbica: a rolagem já tem ritmo próprio, e a cúbica dobra o pico de velocidade no meio. */
+  function camRolagem(t) {
+    var ini = alvoGeral(), s = pos[IDX.saturno], ths = Math.atan2(s[2], s[0]), longe = Math.max(1, 1.1 / (w / h));
+    ini.luz = 6;
+    var perto = { th: ths + 0.3 * longe, R: 10.2, H: 1.25 * longe, F: s, sx: 0, sy: 0, fov: 40, luz: B[IDX.saturno].orb };
+    if (t <= ROL_VOO) return misturaCam(ini, perto, suave(0.06, 0.7, t / ROL_VOO));
+    var fim = { th: ths - 0.5, R: 17, H: 19, F: [0, 0, 0], sx: desloc[0], sy: 0, fov: 46, luz: 6 };
+    return misturaCam(perto, fim, suave(ROL_VOO, 1, t));
+  }
   function alvoCam() {
-    if (geral) return alvoGeral();
+    if (geral) return rolAlvo == null || fx === 'off' ? alvoGeral() : camRolagem(rol);
     var p = pos[sel], b = B[sel], u = norm([p[0], 0, p[2]]), rho = curv * D2R, Rc = b.pr / Math.sin(rho), tH = Math.tan(FOV_SISTEMA / 2 * D2R), alvo = -1 + 2 * faixa;
     function camEm(al) { return add(p, [u[0] * Rc * Math.cos(al), Rc * Math.sin(al), u[2] * Rc * Math.cos(al)]); }
     function limbo(al) { var C = camEm(al), ax = norm(scl(C, -1)), dp = norm(sub(p, C)), g = Math.acos(clamp(dot(ax, dp), -1, 1)); return -Math.tan(g - rho) / tH; }
@@ -281,7 +298,7 @@
     // FOV: abre mais cedo que o resto (a lente se abre antes de o voo terminar)
     var ef = tw.fovEase ? ease(clamp(p / 0.45, 0, 1)) : e;
     return { th: s.th + angR(a.th, s.th) * e, R: lerp(s.R, a.R, e) + bump * (1.2 + 0.2 * M), H: lerp(s.H, a.H, e) + bump * (0.9 + 0.24 * M),
-      F: lerp3(s.F, a.F, e), sx: lerp(s.sx || 0, 0, e), sy: lerp(s.sy || 0, 0, e), fov: lerp(f, a.fov, ef), p: p };
+      F: lerp3(s.F, a.F, e), sx: lerp(s.sx || 0, a.sx, e), sy: lerp(s.sy || 0, a.sy, e), fov: lerp(f, a.fov, ef), p: p };
   }
   function octPara(rpx) { var mx = fx === 'full' ? 6 : 4; return rpx > 140 ? mx : (rpx > 40 ? Math.min(mx, 4) : 2); }
   function telaDe(VP, p) {
@@ -332,9 +349,10 @@
 
   function desenharSistema(now, dt) {
     var d = agoraSim(), j = A.jd(d), hl = horaSim == null ? A.horaLocal(d) : horaSim, alt = A.altitude(d, hl);
+    if (rolAlvo != null) rol += (rolAlvo - rol) * (1 - Math.exp(-dt / ROL_AMORT));
     posicoes(d); cam = camAgora(now); ultCam = cam;
     // exposição automática: perto do Sol a câmera "fecha", longe ela "abre" (como o olho)
-    var rS = geral ? 6 : B[sel].orb, Isel = 1.9 / (0.55 + 0.0068 * rS * rS), eAlvo = clamp(2.79 / Isel, 0.75, 1.8) * (claro ? 1.12 : 1);
+    var rS = geral ? cam.luz || 6 : B[sel].orb, Isel = 1.9 / (0.55 + 0.0068 * rS * rS), eAlvo = clamp(2.79 / Isel, 0.75, 1.8) * (claro ? 1.12 : 1);
     if (cam.flash) eAlvo *= cam.flash;
     expo += (eAlvo - expo) * (fx === 'off' ? 1 : 1 - Math.exp(-dt / 900));
     var m = matrizes(cam, cam.fov || FOV_SISTEMA), eye = m.eye, VP = m.VP;
@@ -429,6 +447,11 @@
     tw = (fx === 'off' || !de) ? null : { de: de, t0: performance.now(), dur: dur, fovEase: !!opts.fovEase, arco: opts.arco };
     pend = true;
   }
+  /* t = 0..1 (posição na página) ou null para voltar à visão geral parada. */
+  function setRolagem(t) {
+    if (rolAlvo == null && t != null) rol = t;
+    rolAlvo = t; pend = true;
+  }
   function nomeAtual() { return geral ? 'sol' : B[sel].n; }
   function guardar() {
     try {
@@ -480,7 +503,7 @@
 
   var API = {
     // setFx antes de a cena ligar só vale pelo localStorage (o menu já gravou): nada a fazer aqui
-    iniciar: iniciar, selecionar: selecionar, setFx: function (v) { if (gl) { degradou = v !== 'full'; setFx(v); } }, guardar: guardar, alvoClique: alvoClique, preCarregar: preCarregar,
+    iniciar: iniciar, selecionar: selecionar, setRolagem: setRolagem, setFx: function (v) { if (gl) { degradou = v !== 'full'; setFx(v); } }, guardar: guardar, alvoClique: alvoClique, preCarregar: preCarregar,
     planeta: nomeAtual, metricas: metricas, fx: function () { return fx; },
     emVoo: function () { return !!tw; }, pularVoo: function () { if (tw) { tw = null; pend = true; } }
   };

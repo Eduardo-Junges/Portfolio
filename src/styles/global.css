@@ -532,6 +532,26 @@ html[data-cena-viva] body > header button {
   background: rgb(var(--c-bg-raised) / 0.9);
 }
 
+/* Trecho vazio da home onde a câmera voa pela rolagem (src/lib/rolagem.ts). */
+.abertura {
+  display: none;
+}
+
+html:is([data-efeitos='completo'], [data-efeitos='reduzido']):not(.nx-cena-sem-gl) .abertura {
+  display: block;
+  height: 240svh;
+  /* vai de ponta a ponta para o clique nos planetas valer na tela toda */
+  margin-inline: calc(50% - 50vw);
+
+  @media (width < 48rem) {
+    height: 200svh;
+  }
+}
+
+html:has(#abertura) body {
+  overflow-x: clip;
+}
+
 /* Celular: o texto ocupa a largura toda — véu por igual, sem o brilho do planeta. */
 @media (width < 48rem) {
   #nx-cena-veu {

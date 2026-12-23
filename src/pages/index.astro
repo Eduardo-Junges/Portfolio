@@ -48,6 +48,9 @@ const grupos = (['proprio', 'empresa'] as const)
       </div>
     </header>
 
+    {/* espaço livre para o voo da câmera; some sem JS, sem WebGL ou com efeitos desligados */}
+    <div id="abertura" class="abertura" data-cena-vazio aria-hidden="true"></div>
+
     {/* o índice — o corpo do site */}
     {
       grupos.map((g) => (
@@ -76,4 +79,8 @@ const grupos = (['proprio', 'empresa'] as const)
       </p>
     </footer>
   </div>
+
+  <script>
+    import '../lib/rolagem';
+  </script>
 </Base>
