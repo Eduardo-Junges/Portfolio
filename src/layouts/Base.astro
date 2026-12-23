@@ -76,7 +76,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <script is:inline>
       // nível de efeitos (o mesmo vocabulário dos apps Nexus): decide brilho e entrada dos cartões
       try {
-        var ef = localStorage.getItem('nx-efeitos');
+        var ef = localStorage.getItem('site-efeitos');
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) ef = 'desligado';
         else if (ef !== 'completo' && ef !== 'reduzido' && ef !== 'desligado')
           ef = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches ? 'reduzido' : 'completo';

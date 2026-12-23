@@ -2,8 +2,8 @@
 /**
  * Menu de efeitos do fundo vivo — o mesmo vocabulário dos apps Nexus:
  * Completo (tudo), Reduzido (menos quadros e texturas menores) e Desligado
- * (um quadro parado). A escolha fica em localStorage ('nx-efeitos', a mesma
- * chave do Nexus & PJ) e vale na hora, sem recarregar.
+ * (um quadro parado). A escolha fica em localStorage ('site-efeitos', separada de
+ * 'nx-efeitos', que a demo do Nexus & PJ regrava no iframe) e vale na hora, sem recarregar.
  *
  * "Reduzir movimento" do sistema operacional manda: com ele ligado, a cena fica
  * parada e o menu só explica por quê.
@@ -62,7 +62,7 @@ const NIVEIS = [
 
 <script>
   document.getElementById('efeitos')!.hidden = false;
-  const CHAVE = 'nx-efeitos';
+  const CHAVE = 'site-efeitos';
   const PARA_MOTOR: Record<string, string> = { completo: 'full', reduzido: 'reduced', desligado: 'off' };
   const botao = document.getElementById('efeitos-botao')!;
   const painel = document.getElementById('efeitos-painel')!;

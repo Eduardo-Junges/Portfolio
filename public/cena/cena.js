@@ -512,7 +512,7 @@
   /* Liga sozinho quando a página traz <canvas id="nx-cena" data-auto="1"> (ver quandoLivre). */
   function nivelSalvo() {
     if (reduzirMovimento()) return 'off';
-    var v = ''; try { v = localStorage.getItem('nx-efeitos') || ''; } catch (e) { }
+    var v = ''; try { v = localStorage.getItem('site-efeitos') || ''; } catch (e) { }
     if (v === 'desligado') return 'off';
     if (v === 'reduzido') return 'reduced';
     if (v === 'completo') return 'full';
