@@ -266,12 +266,12 @@
   function suave(a, b, x) { return (1 - Math.cos(Math.PI * clamp((x - a) / (b - a), 0, 1))) / 2; }
   /* Paradas da home: 0 = galáxia, 1 = sistema inteiro, 2.. = planetas do roteiro, última = recuo final. */
   function posePlaneta(i, g) {
-    var b = B[i], p = pos[i], pe = w / h < 1, tam = pe ? 0.3 * w / h : 0.33,     // raio do planeta em alturas de tela
+    var b = B[i], p = pos[i], pe = w / h < 1, tam = pe ? 0.36 * w / h : 0.4,     // raio do planeta em alturas de tela
         fov = 40, d = b.pr / (tam * 2 * Math.tan(fov / 2 * D2R)), el = (16 - 6 * g) * D2R,
         a = Math.atan2(-p[2], -p[0]) + lerp(0.5, 1.25, g),                        // lado iluminado; o terminador avança com a leitura
         eye = add(p, [d * Math.cos(el) * Math.cos(a), d * Math.sin(el), d * Math.cos(el) * Math.sin(a)]);
     return { th: Math.atan2(eye[2], eye[0]), R: Math.hypot(eye[0], eye[2]), H: eye[1], F: p,
-             sx: pe ? 0 : 0.5, sy: pe ? -0.56 : 0, fov: fov, luz: b.orb, flash: 0.72 };
+             sx: pe ? -0.85 : -0.8, sy: pe ? -0.92 : -0.5, fov: fov, luz: b.orb, flash: 0.72 };
   }
   function poseParada(n, giro) {
     if (n <= 1) return { th: 0.55, R: 21, H: 9.5, F: [0, 0, 0], sx: 0, sy: 0, fov: w / h < 1 ? 62 : 46, luz: 6 };
@@ -286,9 +286,10 @@
       c.R *= k; c.H *= k; c.gal = x / 0.6; c.forca = ss(0.26, 0.56, x);
       return c;
     }
-    var a = poseParada(n, giro), b = poseParada(n + 1, giro), e = suave(0, 1, x), olhar = suave(0, 0.7, x), alto = Math.sin(Math.PI * e);
+    var a = poseParada(n, giro), b = poseParada(n + 1, giro), e = suave(0, 1, x), olhar = suave(0, 0.7, x), lado = suave(0, 0.4, x), // o destino já cresce no canto, sem passar pelo meio
+        alto = Math.sin(Math.PI * e);
     return { th: a.th + angR(b.th, a.th) * e, R: lerp(a.R, b.R, e) + alto * 0.5, H: lerp(a.H, b.H, e) + alto * 0.55, F: lerp3(a.F, b.F, olhar),
-             sx: lerp(a.sx, b.sx, e), sy: lerp(a.sy, b.sy, e), fov: lerp(a.fov, b.fov, e), luz: lerp(a.luz, b.luz, e), flash: lerp(a.flash || 1, b.flash || 1, e) };
+             sx: lerp(a.sx, b.sx, lado), sy: lerp(a.sy, b.sy, lado), fov: lerp(a.fov, b.fov, e), luz: lerp(a.luz, b.luz, e), flash: lerp(a.flash || 1, b.flash || 1, e) };
   }
   function alvoCam() {
     if (geral) return rolAlvo == null || fx === 'off' ? alvoGeral() : camRoteiro(rol, giro);

@@ -1,17 +1,14 @@
 ---
 /**
- * Um projeto inteiro dentro da home, sem página para abrir.
- *
- * Com efeitos ligados a tela trava e o conteúdo corre para o lado (ver
- * src/lib/rolagem.ts); sem eles, as mesmas folhas empilham no fluxo normal.
- * O texto usa colunas CSS de altura fixa: o que não cabe vira coluna ao lado,
- * então projeto novo ou texto maior não precisa de ajuste.
+ * Um projeto na home: título e aparelho sobem de baixo, as telas trocam com a
+ * rolagem e depois tudo corre para o lado até o resumo (src/lib/rolagem.ts).
+ * Sem efeitos, as mesmas peças empilham no fluxo normal.
  */
-import { render, type CollectionEntry } from 'astro:content';
-import PainelNexus from '../islands/PainelNexus';
-import MockupNexusPJ from './MockupNexusPJ.astro';
-import AssinaturaProjeto from './AssinaturaProjeto.astro';
-import { formatarPeriodo, rotuloAutoria, rotuloCategoria, rotuloGrupoContexto } from '../../lib/formato';
+import type { CollectionEntry } from 'astro:content';
+import IlustracaoRanking from './IlustracaoRanking.astro';
+import IlustracaoCobranca from './IlustracaoCobranca.astro';
+import { VIAGEM } from '../../data/viagem';
+import { rotuloAutoria, rotuloCategoria, rotuloGrupoContexto } from '../../lib/formato';
 
 interface Props {
   projeto: CollectionEntry<'projetos'>;
@@ -19,79 +16,69 @@ interface Props {
 
 const { projeto: p } = Astro.props;
 const d = p.data;
-const { Content } = await render(p);
-const periodo = formatarPeriodo(d.inicio, d.fim, d.precisaoInicio);
+const v = VIAGEM[p.id] ?? { passos: [], frase: d.resumo, cartoes: [] };
+const comVisor = v.passos.length > 0;
 ---
 
-<section class="projeto" aria-labelledby={`p-${p.id}`} style={`--cat-color: rgb(var(--c-cat-${d.categoria}))`}>
+<section class:list={['projeto', !comVisor && 'sem-visor']} aria-labelledby={`p-${p.id}`} style={`--cat-color: rgb(var(--c-cat-${d.categoria}))`}>
   <div class="palco">
     <div class="pista">
-      <div class="folha">
-        <div class="colunas prose-tec">
-          <div>
-            <AssinaturaProjeto slug={p.id} />
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <span class="chip"><span class="chip-dot" aria-hidden="true"></span>{rotuloCategoria[d.categoria]}</span>
-              <span class="label-tec">{rotuloGrupoContexto[d.contexto]}</span>
-              {periodo && <span class="label-tec">{periodo}</span>}
-            </div>
-            <h2 id={`p-${p.id}`} class="titulo">{d.titulo}</h2>
-            <p class="subtitulo">{d.subtitulo}</p>
+      <div class="cena">
+        <div class="texto">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span class="chip"><span class="chip-dot" aria-hidden="true"></span>{rotuloCategoria[d.categoria]}</span>
+            <span class="label-tec">{rotuloGrupoContexto[d.contexto]}</span>
           </div>
-          <p>{d.resumo}</p>
-          <div class="bloco">
-            <p class="label-tec">O que já funciona</p>
-            <p>{d.estadoAtual}</p>
-          </div>
-          <div class="bloco">
-            <p class="label-tec">Meu papel · {rotuloAutoria[d.autoria]}</p>
-            <p>{d.autoriaDetalhe}</p>
-          </div>
-          {
-            d.metricas.length > 0 && (
-              <dl class="bloco grid grid-cols-3 gap-4">
-                {d.metricas.map((m) => (
-                  <div>
-                    <dd class="font-mono text-2xl leading-none font-semibold text-signal">{m.valor}</dd>
-                    <dt class="label-tec mt-2 leading-tight">{m.rotulo}</dt>
-                  </div>
-                ))}
-              </dl>
-            )
-          }
-          <div class="etiquetas flex flex-wrap gap-2">
-            {d.ferramentas.map((f) => (
-              <span class="rounded-xs border border-rule-2 px-2 py-0.5 font-mono text-xs text-ink-mute">{f}</span>
+          <h2 id={`p-${p.id}`} class="titulo">{d.titulo}</h2>
+          <p class="subtitulo">{d.subtitulo}</p>
+          <div class="legendas">
+            {v.passos.map((s) => (
+              <div class="legenda" data-peso={s.peso ?? 1}>
+                <h3>{s.titulo}</h3>
+                <p>{s.texto}</p>
+              </div>
             ))}
           </div>
         </div>
+        {comVisor && (
+          <div class="visor">
+            <div class="aparelho">
+              {v.ilustracao === 'ranking' && <IlustracaoRanking />}
+              {v.ilustracao === 'cobranca' && <IlustracaoCobranca />}
+              {v.passos.map(({ tela: t }) => t && (
+                <div class="tela" style={`--extra:${(1 - 850 / t.altura) * 100}`}>
+                  <img src={`/telas/${t.arquivo}.webp`} width="1360" height={t.altura} alt={`${t.alt} (dados fictícios)`} loading="lazy" decoding="async" />
+                </div>
+              ))}
+            </div>
+            {v.passos.map(({ tela: t, lupa: l }, i) => t && l && (
+              <div
+                class="lupa"
+                aria-hidden="true"
+                data-passo={i}
+                style={`--x:${l.x};--y:${l.y};--w:${l.w};--h:${l.h};background-image:url(/telas/${t.arquivo}.webp)`}
+              />
+            ))}
+            {!v.ilustracao && <p class="aviso">Telas reais do sistema, com dados fictícios</p>}
+          </div>
+        )}
       </div>
 
-      {
-        (p.id === 'nexus-analytics' || p.id === 'nexus-pj') && (
-          <div class:list={['folha folha-demo', p.id === 'nexus-pj' && 'folha-larga']}>
-            <p class="label-tec">Experimente com dados fictícios</p>
-            {p.id === 'nexus-analytics' ? (
-              <PainelNexus client:idle compacto className="mt-3" />
-            ) : (
-              <MockupNexusPJ class="mt-3" />
-            )}
-          </div>
-        )
-      }
-
-      <div class="folha">
-        <div class="colunas prose-tec">
-          <Content />
-          {
-            (d.links.github || d.links.doc || d.links.termos) && (
-              <p class="flex flex-wrap gap-x-6 gap-y-2">
-                {d.links.github && <a href={d.links.github} rel="noopener">Ver o código →</a>}
-                {d.links.doc && <a href={d.links.doc}>Política de Privacidade →</a>}
-                {d.links.termos && <a href={d.links.termos}>Termos de Uso →</a>}
-              </p>
-            )
-          }
+      <div class="resumo">
+        <p class="frase">{v.frase}</p>
+        {v.cartoes.length > 0 && (
+          <ul class="cartoes">
+            {v.cartoes.map((c, i) => (
+              <li style={`--i:${i}`}>
+                <strong>{c.destaque}</strong>
+                <span>{c.texto}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div class="pe">
+          <p class="label-tec">{rotuloAutoria[d.autoria]} · {d.ferramentas.slice(0, 4).join(' · ')}</p>
+          <a href={`/projetos/${p.id}`}>{v.ilustracao || !comVisor ? 'Ler o caso completo →' : 'Mexer na demonstração →'}</a>
         </div>
       </div>
     </div>

@@ -4,8 +4,8 @@ subtitulo: 'Meu controle financeiro, que roda inteiro no meu computador'
 categoria: 'sistemas'
 resumo: >-
   Cansei de refazer planilha todo mês e de entregar senha de banco pra app de terceiro. Fiz um
-  sistema que lê meus extratos e faturas, classifica tudo, projeta o caixa e responde perguntas em
-  português, tudo no meu computador.
+  sistema que recebe meus extratos de forma automática, classifica tudo, projeta o caixa e responde
+  perguntas em português, tudo no meu computador.
 contexto: 'proprio'
 autoria: 'arquitetei'
 autoriaDetalhe: >-
@@ -14,8 +14,8 @@ autoriaDetalhe: >-
 inicio: 2026-05-01
 status: 'ativo'
 estadoAtual: >-
-  Em uso todo dia, na versão 1.4.0. Lê extratos e faturas (também direto do e-mail dos bancos),
-  projeta o caixa, acompanha objetivos e responde perguntas em português.
+  Em uso todo dia, na versão 1.6.0. Os extratos chegam de forma automática, os seis painéis foram
+  redesenhados e a tela Gastos mostra para onde vai cada real, conta e cartões juntos.
 ferramentas:
   - 'Python 3.12'
   - 'FastHTML'
@@ -38,16 +38,24 @@ pediam minha senha do banco e guardavam meus dados num servidor deles. Não quis
 
 ## Como funciona
 
-Eu jogo o extrato (OFX, CSV, XLS ou PDF), ou deixo o sistema buscar no e-mail: ele lê só os PDFs
-que os bancos mandam, de remetente autenticado, e nunca abre link. Depois separa receita, despesa,
-investimento e transferência e mostra tudo em três telas:
+Os extratos agora vêm de forma automática. Quem preferir ainda pode jogar o arquivo (OFX, CSV, XLS
+ou PDF) ou deixar o sistema buscar no e-mail: ele lê só os PDFs que os bancos mandam, de remetente
+autenticado, e nunca abre link. O mesmo lançamento chegando por dois caminhos conta uma vez só.
+Depois ele separa receita, despesa, investimento e transferência e mostra tudo em quatro telas:
 
-- **Dashboard:** os indicadores do mês, até três alertas (um lembrete, o ritmo do mês e uma
-  conquista) e um card por painel: visão geral, despesas, receitas, cartões, projeções e
-  investimentos.
+- **Dashboard:** contas, cartões e investimentos lado a lado, até três alertas (um lembrete, o ritmo
+  do mês e uma conquista) e um card por painel: visão geral, despesas, receitas, cartões, projeções
+  e investimentos. Os seis foram redesenhados na 1.6.0.
 - **Lançamentos:** tudo numa tabela só, com filtros de pendência e o saldo fechando no rodapé.
+- **Gastos:** conta e cartões numa tela só. De onde saiu e para onde foi, ranking contra a mediana,
+  dia da semana, fixos e variáveis, parcelas já comprometidas. Clicar numa categoria aprofunda a
+  tela inteira.
 - **Objetivos:** quanto falta, quando eu chego lá no ritmo de hoje e quanto guardar por mês para
   chegar numa data que eu escolho.
+
+Se faltar um pedaço de extrato no meio do mês, ele avisa quais dias faltam em vez de mostrar um total
+errado. E o total de gasto é o mesmo em todas as telas: pagamento de fatura, investimento e
+transferência entre as minhas contas ficam de fora.
 
 Tem ainda avisos (preço que subiu, cobrança incomum, semana de caixa apertado), caixa das próximas
 13 semanas e regras pessoais escritas em português.
@@ -55,16 +63,16 @@ Tem ainda avisos (preço que subiu, cobrança incomum, semana de caixa apertado)
 ## As regras que escrevi antes do código
 
 - **Não mexer no dado:** nenhum valor ou data muda, nenhum lançamento é escondido.
-- **Nada sai da máquina sem eu pedir:** os cálculos não abrem conexão de rede, e e-mail e WhatsApp
-  vêm desligados.
+- **Nada sai da máquina sem eu pedir:** os cálculos não abrem conexão de rede, e toda conexão
+  com o lado de fora vem desligada.
 - **Escrita atômica:** se a luz cair no meio de uma gravação, nada corrompe.
 
-Regra que ninguém confere é só intenção, então são mais de 1.500 verificações automáticas rodando a
+Regra que ninguém confere é só intenção, então são mais de 3.000 verificações automáticas rodando a
 cada mudança.
 
 ## A IA: o que faz e o que não faz
 
-O computador tem só 3,9 GB de RAM, então deixar um modelo escrever as respostas estava fora de
+O sistema nasceu num computador de 3,9 GB de RAM, então deixar um modelo escrever as respostas estava fora de
 questão. Acabou sendo a melhor decisão: o sistema responde com regras e estatística sobre números
 que ele já calculou, e cada frase vem de um valor rastreável.
 

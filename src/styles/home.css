@@ -31,40 +31,133 @@
   display: none;
 }
 
-.home .pista {
+.home .pista,
+.home .texto,
+.home .legendas {
   display: grid;
-  gap: 1.25rem;
+  gap: 1.5rem;
 }
 
-.home .folha {
-  min-width: 0;
-  padding: 1.75rem;
-  border: 1px solid var(--color-rule-2);
-  border-radius: var(--radius-lg);
-  background: rgb(var(--c-bg-raised) / 0.92);
-  box-shadow: var(--sombra-card);
+.home .texto {
+  gap: 0.75rem;
+}
+
+.home .legendas {
+  margin-top: 1rem;
 }
 
 .home .titulo {
-  margin-block: 0.6em 0 !important;
-  font-size: clamp(1.75rem, 3vw, 2.5rem) !important;
-  line-height: 1.12 !important;
+  font-size: clamp(2.1rem, 3.7vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: #fff;
 }
 
 .home .subtitulo {
-  margin-top: 0.6rem;
+  max-width: 34rem;
   font-size: 1.0625rem;
   line-height: 1.5;
   color: var(--color-ink);
 }
 
-.home .bloco {
-  border-top: 1px solid var(--color-rule-2);
-  padding-top: 1em;
+.home .legenda h3 {
+  font-size: clamp(1.25rem, 1.9vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: #fff;
 }
 
-.home .bloco .label-tec + p {
+.home .legenda p {
   margin-top: 0.4rem;
+  max-width: 30rem;
+  line-height: 1.55;
+  color: var(--color-ink);
+}
+
+.home .cena {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.home .aparelho {
+  display: grid;
+  gap: 1rem;
+}
+
+.home .tela img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.home .aviso {
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--color-ink-dim);
+}
+
+.home .lupa {
+  display: none;
+}
+
+.home .frase {
+  max-width: 22em;
+  font-size: clamp(1.6rem, 3.2vw, 3rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: #fff;
+}
+
+.home .cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home .cartoes li {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-rule-2);
+  border-top: 2px solid var(--cat-color);
+  border-radius: var(--radius-lg);
+  background: rgb(var(--c-bg-raised) / 0.92);
+  box-shadow: var(--sombra-card);
+  line-height: 1.5;
+  color: var(--color-ink);
+}
+
+.home .cartoes strong {
+  font-size: clamp(1.4rem, 2.3vw, 2.1rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--cat-color);
+}
+
+.home .pe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-top: 1.5rem;
+}
+
+.home .pe a {
+  padding-block: 0.5rem;
+  color: var(--color-accent);
+}
+
+.home .pe a:hover {
+  color: #fff;
 }
 
 .home .final {
@@ -96,7 +189,7 @@ html:has(.home)[data-cena-viva] #nx-cena {
 
     /* abertura */
     & .home .abertura {
-      height: 330svh;
+      height: 400svh;
       max-width: none;
       padding: 0;
     }
@@ -129,94 +222,131 @@ html:has(.home)[data-cena-viva] #nx-cena {
       animation: convite 2.2s ease-in-out infinite;
     }
 
-    /* projeto: a altura da seção (= quanto rola) vem do script, medida pelo conteúdo */
+    /* projeto: a altura da seção (= quanto rola) vem do script, pelo número de telas */
     & .home .projeto {
-      --altura: min(80svh, 46rem);
-      --recuo: 1.75rem;
-      --coluna: 29rem;
       min-height: 400svh;
     }
 
     & .home .pista {
-      position: absolute;
-      top: calc((100svh - var(--altura)) / 2);
-      left: 0;
       display: flex;
-      gap: 1.5rem;
-      width: max-content;
-      height: var(--altura);
-      opacity: 0;
+      gap: 0;
+      width: 200%;
+      height: 100%;
       will-change: transform;
     }
 
-    & .home .folha {
+    & .home :is(.cena, .resumo) {
       flex: none;
+      width: 50%;
       height: 100%;
-      padding: var(--recuo);
-      background: rgb(var(--c-bg-raised) / 0.9);
+      padding-inline: clamp(1.5rem, 5vw, 6rem);
+      text-shadow: 0 0 1.2rem rgb(0 0 0 / 0.85), 0 0 0.3rem rgb(0 0 0 / 0.7);
     }
 
-    & .home .colunas {
-      width: var(--coluna);
-      height: 100%;
-      column-width: var(--coluna);
-      column-gap: 3rem;
-      column-fill: auto;
-      font-size: 0.9375rem;
-      line-height: 1.62;
-      orphans: 2;
-      widows: 2;
-
-      & > :first-child {
-        margin-top: 0;
-      }
-
-      & :is(h2, h3) {
-        margin-top: 1.5em;
-        break-after: avoid;
-      }
-
-      & :is(.bloco, .etiquetas, figure, li) {
-        break-inside: avoid;
-      }
-    }
-
-    & .home .folha-demo {
-      width: calc(var(--coluna) + 2 * var(--recuo));
-      --altura-demo: calc(var(--altura) - 2 * var(--recuo) - 4.5rem);
-    }
-
-    /* linha do tempo larga: aparece inteira e corre com a página, sem rolagem própria */
-    & .home .folha-regua {
-      display: grid;
+    & .home .cena {
+      grid-template-columns: minmax(0, 0.58fr) minmax(0, 1fr);
       align-items: center;
-
-      & .regua {
-        width: 60rem;
-        margin: 0;
-      }
+      gap: 4vw;
     }
 
-    & .home .assinatura {
-      height: 2.5rem;
-      margin-bottom: 1rem;
+    & .home .sem-visor .cena {
+      grid-template-columns: minmax(0, 40rem);
     }
 
-    & .home .folha-demo {
+    /* surge de baixo: --e vai de 0 (fora da tela) a 1; o texto chega um pouco antes */
+    & .home .texto {
+      transform: translateY(calc((1 - var(--e)) * 75svh));
+    }
+
+    & .home .visor {
+      --u: calc(100cqw / 1360);
+      container-type: inline-size;
+      width: min(100%, 118svh);
+      justify-self: end;
+      perspective: 90rem;
+      transform: translateY(calc((1 - var(--e)) * 110svh));
+    }
+
+    & .home .aparelho {
+      position: relative;
+      display: block;
+      aspect-ratio: 16 / 10;
+      border: 0.5rem solid #1a1f2c;
+      border-radius: 1.1rem;
+      background: #05070d;
+      box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16), 0 3rem 6rem -1.5rem #000;
       overflow: clip;
+      text-shadow: none;
+      /* chega deitado, assenta e continua girando de leve com a leitura */
+      transform: rotateX(calc((1 - var(--e)) * 38deg)) rotateY(calc(-9deg + var(--g) * 14deg));
     }
 
-    & .home .folha-larga {
-      width: min(60rem, 88vw);
+    & .home .tela {
+      position: absolute;
+      inset: 0;
+      overflow: clip;
+      background: #05070d;
+      /* --d: 1 = ainda embaixo, 0 = em cena, -1 = coberta pela seguinte */
+      transform: translateY(calc(max(var(--d), 0) * 101%)) scale(calc(1 + min(var(--d), 0) * 0.08));
+      opacity: calc(1 + min(var(--d), 0) * 0.6);
     }
 
-    /* a demo não pode engolir a rolagem: só recebe o mouse depois de um clique */
-    & .home .moldura {
-      cursor: pointer;
+    & .home .tela img {
+      border-radius: 0;
+      transform: translateY(calc(var(--p) * var(--extra) * -1%));
     }
 
-    & .home .moldura:not(.ativa) iframe {
-      pointer-events: none;
+    & .home .lupa {
+      --z: 1.35;
+      position: absolute;
+      right: -2.5cqw;
+      bottom: -5cqw;
+      display: block;
+      width: calc(var(--w) * var(--z) * var(--u));
+      height: calc(var(--h) * var(--z) * var(--u));
+      background-position: calc(var(--x) * var(--z) * var(--u) * -1) calc(var(--y) * var(--z) * var(--u) * -1);
+      background-size: calc(1360 * var(--z) * var(--u)) auto;
+      border: 1px solid rgb(255 255 255 / 0.22);
+      border-radius: 0.8rem;
+      box-shadow: 0 1.5rem 3.5rem -0.5rem #000;
+      opacity: var(--l);
+      transform: translateY(calc((1 - var(--l)) * 5rem)) scale(calc(0.8 + var(--l) * 0.2));
+    }
+
+    & .home .legendas {
+      margin-top: 2.25rem;
+      padding-top: 1.75rem;
+      border-top: 1px solid rgb(255 255 255 / 0.18);
+    }
+
+    & .home .legenda {
+      grid-area: 1 / 1;
+      opacity: calc(1 - 2.4 * max(var(--d), var(--d) * -1));
+      transform: translateY(calc(var(--d) * 3rem));
+    }
+
+    & .home .resumo {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* --v vai de 1 a 0 enquanto o resumo entra: cada cartão vem de mais longe */
+    & .home .frase {
+      transform: translateX(calc(var(--v) * 10vw));
+    }
+
+    & .home .cartoes {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 2.5rem;
+      text-shadow: none;
+    }
+
+    & .home .cartoes li {
+      min-height: 13rem;
+      padding: 1.75rem;
+      transform: translateX(calc(var(--v) * (var(--i) + 1) * 16vw)) rotate(calc(var(--v) * (var(--i) + 1) * 3deg));
     }
 
     & .home .final {
@@ -227,15 +357,56 @@ html:has(.home)[data-cena-viva] #nx-cena {
     }
 
     @media (width < 48rem) {
-      & .home .projeto {
-        --altura: 66svh;
-        --recuo: 1.25rem;
-        --coluna: calc(86vw - 2.5rem);
+      & .home .cena {
+        grid-template-columns: minmax(0, 1fr);
+        align-content: space-between;
+        gap: 1rem;
+        padding-block: 4.5rem 2.5rem;
       }
 
-      & .home .pista {
-        top: calc(97svh - var(--altura));
-        gap: 1rem;
+      & .home .legendas {
+        margin-top: 0.5rem;
+        padding-top: 1rem;
+      }
+
+      & .home .visor {
+        width: 100%;
+      }
+
+      & .home .aparelho {
+        aspect-ratio: auto;
+        height: 42svh;
+        border-width: 0.35rem;
+      }
+
+      /* tela de computador no celular: ampliada, e a rolagem passeia por ela */
+      & .home .tela img {
+        width: 215%;
+        max-width: none;
+        transform: translateX(calc((0.12 + var(--p) * 0.88) * -53.5%));
+      }
+
+      & .home .lupa {
+        display: none;
+      }
+
+      & .home .cartoes {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+      }
+
+      & .home .cartoes li {
+        min-height: 0;
+        gap: 0.3rem;
+        padding: 1rem 1.25rem;
+        font-size: 0.9375rem;
+      }
+    }
+
+    @media (height < 42rem) and (width >= 48rem) {
+      & .home .subtitulo {
+        display: none;
       }
     }
   }

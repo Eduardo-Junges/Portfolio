@@ -1,18 +1,20 @@
 /**
  * A viagem da home: traduz a posição da rolagem em câmera (public/cena/cena.js)
- * e no deslocamento lateral de cada projeto.
+ * e nas variáveis CSS de cada projeto (src/styles/home.css desenha com elas).
  *
  * Roteiro da câmera (`t`): 0 galáxia, 1 sistema inteiro, 2.. um planeta por
- * projeto, último = recuo final. O CSS decide se o modo imersivo vale (ver
- * home.css); aqui só se pergunta se o palco ficou `sticky`.
+ * projeto, último = recuo final. O CSS decide se o modo imersivo vale; aqui só
+ * se pergunta se o palco ficou `sticky`.
  */
 export {};
 
 type Cena = { setRolagem: (t: number | null, lidos?: number) => void };
 
 const $ = <T extends HTMLElement>(s: string, em: ParentNode = document) => em.querySelector<T>(s)!;
+const $$ = (s: string, em: ParentNode) => Array.from(em.querySelectorAll<HTMLElement>(s));
 const limitar = (v: number) => Math.min(1, Math.max(0, v));
 const trecho = (y: number, de: number, ate: number) => limitar((y - de) / (ate - de));
+const suave = (v: number) => v * v * (3 - 2 * v);
 
 const raiz = document.documentElement;
 const abertura = $('.abertura');
@@ -21,84 +23,90 @@ const nome = $('.nome');
 const convite = $('.convite');
 const final = $('.final');
 
-// a régua de cobrança não cabe numa coluna: ganha folha própria, e o texto continua na seguinte
-document.querySelectorAll<HTMLElement>('.home .colunas > .regua').forEach((regua) => {
-  const antes = regua.closest<HTMLElement>('.folha')!;
-  const depois = antes.cloneNode(false) as HTMLElement;
-  const texto = regua.parentElement!.cloneNode(false) as HTMLElement;
-  while (regua.nextSibling) texto.append(regua.nextSibling);
-  depois.append(texto);
-  const folha = antes.cloneNode(false) as HTMLElement;
-  folha.classList.add('folha-regua', 'prose-tec');
-  folha.append(regua);
-  antes.after(folha, depois);
+/** duração de cada trecho do projeto, em alturas de tela, na ordem em que acontecem */
+const SURGE = [0.05, 0.75]; // sobe de baixo enquanto a câmera termina de chegar
+const PASSO = 0.65; // cada tela (vezes o peso dela)
+const TROCA = 0.3; // fração do passo gasta trocando de tela; o resto é pausa
+const LADO = 0.9; // corre até o resumo
+const PAUSA = 0.5; // resumo parado
+const SAI = 0.7; // resumo sai e a câmera já parte
+const VOO = [1.45, 0.6]; // começa antes e termina depois do topo da seção
+
+const projetos = $$('.projeto', document).map((el) => {
+  const legendas = $$('.legenda', el);
+  // onde cada passo começa e acaba, em alturas de tela
+  let soma = SURGE[1];
+  const passos = legendas.map((l) => ({ de: soma, ate: (soma += Number(l.dataset.peso) * PASSO) }));
+  return {
+    el,
+    pista: $('.pista', el),
+    legendas,
+    telas: $$('.tela', el),
+    lupas: $$('.lupa', el),
+    acende: $$('[data-acende]', el),
+    passos,
+    lado: Math.max(soma, SURGE[1] + 0.3),
+    topo: 0,
+  };
 });
-
-const projetos = Array.from(document.querySelectorAll<HTMLElement>('.projeto')).map((el) => ({
-  el,
-  pista: $('.pista', el),
-  demo: el.querySelector<HTMLElement>('.nx'),
-  colunas: Array.from(el.querySelectorAll<HTMLElement>('.colunas')),
-  topo: 0,
-  percurso: 0,
-}));
-
-/** trechos de cada projeto, em alturas de tela, contados do topo da seção */
-const CHEGA = 0.5; // a câmera para no planeta
-const ENTRA = [0.2, 0.65]; // o projeto entra na tela
-const TRAVA = 1; // pausa até aqui; depois corre para o lado
 
 let imersivo = false;
 let alt = 1;
 let larg = 1;
-let inicio = 0; // x da primeira folha quando o projeto trava
 let fimAbertura = 0;
 let topoFinal = 0;
-
-/** a demo do Analytics tem altura própria: encolhe até caber na folha */
-function caber(demo: HTMLElement) {
-  demo.style.zoom = '';
-  const folha = demo.closest<HTMLElement>('.folha')!;
-  const limite = folha.getBoundingClientRect().bottom - parseFloat(getComputedStyle(folha).paddingBottom);
-  // menor também fica mais larga por dentro e muda de altura: só medindo a cada passo
-  for (let z = 0.95; z >= 0.5 && demo.getBoundingClientRect().bottom > limite; z -= 0.05) demo.style.zoom = String(z);
-}
 
 function medir() {
   imersivo = getComputedStyle(palco).position === 'sticky';
   for (const p of projetos) {
     p.el.style.height = '';
-    p.colunas.forEach((c) => (c.style.width = ''));
+    p.el.classList.toggle('viva', imersivo);
   }
   if (!imersivo) {
     nome.style.cssText = convite.style.cssText = '';
-    projetos.forEach((p) => {
-      p.pista.style.cssText = '';
-      if (p.demo) p.demo.style.zoom = '';
-    });
+    projetos.forEach((p) => (p.pista.style.cssText = ''));
     return;
   }
   alt = palco.offsetHeight;
   larg = raiz.clientWidth;
-  inicio = larg < 768 ? larg * 0.07 : larg * 0.5;
-  for (const p of projetos) {
-    // colunas que transbordam não alargam a folha sozinhas; a conta é por coluna inteira,
-    // senão qualquer pixel a mais faz o navegador esticar as colunas
-    const larguras = p.colunas.map((c) => {
-      const vao = parseFloat(getComputedStyle(c).columnGap);
-      const uma = c.getBoundingClientRect().width + vao;
-      return Math.ceil(Math.max(1, Math.round((c.scrollWidth + vao) / uma)) * uma - vao);
-    });
-    p.colunas.forEach((c, i) => (c.style.width = `${larguras[i]}px`));
-    if (p.demo) caber(p.demo);
-    p.percurso = inicio + p.pista.offsetWidth;
-    p.el.style.height = `${alt * (1 + TRAVA) + p.percurso}px`;
-  }
+  for (const p of projetos) p.el.style.height = `${alt * (p.lado + LADO + PAUSA + SAI + 1)}px`;
   const y = window.scrollY;
   const topo = (el: HTMLElement) => el.getBoundingClientRect().top + y;
   projetos.forEach((p) => (p.topo = topo(p.el)));
   fimAbertura = abertura.offsetHeight - alt;
   topoFinal = topo(final);
+}
+
+const por = (el: HTMLElement, v: string, n: number) => el.style.setProperty(v, n.toFixed(4));
+
+function desenhar(p: (typeof projetos)[number], h: number) {
+  const surge = trecho(h, SURGE[0], SURGE[1]);
+  const vai = suave(trecho(h, p.lado, p.lado + LADO));
+  const sai = trecho(h, p.lado + LADO + PAUSA, p.lado + LADO + PAUSA + SAI) ** 2;
+  p.pista.style.transform = `translate3d(${-(vai + sai * 1.1) * larg}px,0,0)`;
+  por(p.pista, '--e', 1 - (1 - surge) ** 3);
+  por(p.pista, '--v', 1 - vai);
+  por(p.pista, '--g', trecho(h, SURGE[1], p.lado));
+
+  // k: passo corrido (1,5 = metade do segundo); s: qual está em cena, com troca só no fim de cada um
+  let k = 0;
+  let s = 0;
+  p.passos.forEach(({ de, ate }, i) => {
+    const x = trecho(h, de, ate);
+    k += x;
+    if (i < p.passos.length - 1) s += suave(trecho(x, 1 - TROCA, 1));
+  });
+  por(p.pista, '--s', s);
+  p.legendas.forEach((el, i) => por(el, '--d', i - s));
+  p.telas.forEach((el, i) => {
+    por(el, '--d', i - s);
+    por(el, '--p', suave(limitar((k - i) / (1 - TROCA))));
+  });
+  p.lupas.forEach((el) => {
+    const i = Number(el.dataset.passo);
+    por(el, '--l', suave(trecho(k - i, 0.08, 0.34)) * (1 - trecho(Math.abs(s - i), 0, 0.4)));
+  });
+  p.acende.forEach((el) => el.classList.toggle('aceso', k >= Number(el.dataset.acende)));
 }
 
 function atualizar() {
@@ -120,19 +128,12 @@ function atualizar() {
   convite.style.animationName = y > 4 ? 'none' : '';
 
   projetos.forEach((p, i) => {
-    // a câmera parte quando a última folha do projeto anterior já está saindo
-    const parte = i ? p.topo - alt * 1.4 : fimAbertura;
-    t += trecho(y, parte, p.topo + alt * CHEGA);
-    const correDe = p.topo + alt * TRAVA;
-    lidos += trecho(y, correDe, correDe + p.percurso);
-
-    const entra = trecho(y, p.topo + alt * ENTRA[0], p.topo + alt * ENTRA[1]);
-    const chegada = (1 - entra) ** 3 * larg * 0.45;
-    const corre = Math.min(p.percurso, Math.max(0, y - correDe));
-    p.pista.style.transform = `translate3d(${inicio + chegada - corre}px,0,0)`;
-    p.pista.style.opacity = String(limitar(entra * 1.6));
+    t += trecho(y, i ? p.topo - alt * VOO[0] : fimAbertura, p.topo + alt * VOO[1]);
+    const h = (y - p.topo) / alt;
+    lidos += trecho(h, SURGE[1], p.lado + LADO + PAUSA);
+    desenhar(p, h);
   });
-  t += trecho(y, topoFinal - alt * 1.4, topoFinal);
+  t += trecho(y, topoFinal - alt * VOO[0], topoFinal);
   cena?.setRolagem(t, lidos);
 }
 
@@ -160,26 +161,14 @@ window.addEventListener('resize', () => {
 document.fonts.ready.then(() => agendar(true));
 new MutationObserver(() => agendar(true)).observe(raiz, { attributes: true, attributeFilter: ['data-efeitos', 'class'] });
 
-// teclado: foco num link fora da tela leva a rolagem até ele
+// teclado: o link do resumo pode estar fora da tela; o foco leva a rolagem até ele
 document.addEventListener('focusin', (e) => {
   const alvo = e.target as HTMLElement;
   const p = imersivo && projetos.find((q) => q.pista.contains(alvo));
-  if (!p || !alvo.matches(':focus-visible')) return;
-  const x = alvo.getBoundingClientRect().left - p.pista.getBoundingClientRect().left;
-  const corre = Math.min(p.percurso, Math.max(0, inicio + x - larg * 0.15));
-  window.scrollTo({ top: p.topo + alt * TRAVA + corre, behavior: 'instant' });
-});
-
-// trocar de tela dentro da demo muda a altura dela
-projetos.forEach(({ demo }) =>
-  demo?.addEventListener('click', () => setTimeout(() => imersivo && caber(demo), 60)),
-);
-
-// demo em iframe: clique ativa, sair (ou clicar fora) devolve a rolagem à página
-document.querySelectorAll<HTMLElement>('.home .moldura').forEach((m) => {
-  m.addEventListener('click', () => m.classList.add('ativa'));
-  m.addEventListener('mouseleave', () => m.classList.remove('ativa'));
-  document.addEventListener('pointerdown', (e) => {
-    if (!m.contains(e.target as Node)) m.classList.remove('ativa');
-  });
+  if (p && alvo.matches(':focus-visible')) {
+    // depois do ajuste que o próprio navegador faz ao focar
+    requestAnimationFrame(() =>
+      window.scrollTo({ top: p.topo + alt * (p.lado + LADO + PAUSA / 2), behavior: 'instant' }),
+    );
+  }
 });

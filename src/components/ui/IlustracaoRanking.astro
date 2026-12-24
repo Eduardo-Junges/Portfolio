@@ -1,0 +1,105 @@
+---
+/**
+ * Painel do cartão em três momentos: planilhas soltas, ranking por volume e o
+ * mesmo ranking por eficiência. Posições em função de --s (passo atual, vem de
+ * src/lib/rolagem.ts). Dados inventados, e a tela diz isso.
+ */
+const LINHAS = [
+  { nome: 'Operador A', volume: 96, eficiencia: 41 },
+  { nome: 'Operador B', volume: 82, eficiencia: 63 },
+  { nome: 'Operador C', volume: 64, eficiencia: 88 },
+  { nome: 'Operador D', volume: 51, eficiencia: 57 },
+  { nome: 'Operador E', volume: 38, eficiencia: 79 },
+];
+const ordem = [...LINHAS].sort((a, b) => b.eficiencia - a.eficiencia);
+const PLANILHAS = [
+  [4, 10, -9], [36, 4, 5], [68, 12, -4], [14, 52, 7], [46, 48, -6], [74, 54, 10],
+];
+---
+
+<div class="ranking" role="img" aria-label="Planilhas soltas viram um ranking de operadores. Por volume, o operador A lidera; por eficiência, quem lidera é o operador C. Dados fictícios.">
+  <div class="planilhas" aria-hidden="true">
+    {PLANILHAS.map(([x, y, r], i) => (
+      <div class="planilha" style={`--x:${x};--y:${y};--r:${r}deg`}>
+        <b>loja_{i + 1}.xlsx</b>
+        {Array.from({ length: 18 }, (_, c) => <i style={`opacity:${0.25 + ((c * 7 + i * 5) % 6) / 10}`} />)}
+      </div>
+    ))}
+  </div>
+  <div class="quadro" aria-hidden="true">
+    <div class="criterio"><span>Por volume</span><span>Por eficiência</span></div>
+    <div class="linhas">
+      {LINHAS.map((l, i) => (
+        <div class="linha" style={`--de:${i};--ate:${ordem.indexOf(l)};--vol:${l.volume};--efi:${l.eficiencia}`}>
+          <span>{l.nome}</span><i><b></b></i>
+        </div>
+      ))}
+    </div>
+    <small>Ilustração com dados fictícios</small>
+  </div>
+</div>
+
+<style>
+  .ranking {
+    --t1: clamp(0, var(--s, 2), 1);
+    --t2: clamp(0, var(--s, 2) - 1, 1);
+    position: relative;
+    height: 100%;
+    min-height: 18rem;
+    background: rgb(var(--c-bg-raised));
+  }
+  .planilhas, .quadro { position: absolute; inset: 0; }
+  .planilha {
+    position: absolute;
+    left: calc(var(--x) * 1%);
+    top: calc(var(--y) * 1%);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+    width: 23%;
+    aspect-ratio: 1.15;
+    padding: 1.6%;
+    border: 1px solid rgb(var(--c-rule-3));
+    border-radius: 6px;
+    background: rgb(20 40 34);
+    opacity: calc(1 - var(--t1) * 1.4);
+    /* todas correm para o meio, onde o painel aparece */
+    transform: translate(calc((38 - var(--x)) * 4.2% * var(--t1)), calc((32 - var(--y)) * 3.4% * var(--t1)))
+      rotate(calc(var(--r) * (1 - var(--t1)))) scale(calc(1 - 0.4 * var(--t1)));
+  }
+  .planilha b { grid-column: 1 / -1; overflow: hidden; font: 500 clamp(0.5rem, 0.8vw, 0.75rem) var(--font-mono); color: rgb(110 231 183); }
+  .planilha i { border-radius: 2px; background: rgb(110 231 183 / 0.5); }
+  .quadro {
+    display: flex;
+    flex-direction: column;
+    gap: 4%;
+    padding: 6%;
+    opacity: calc(var(--t1) * 1.6 - 0.6);
+    transform: scale(calc(0.86 + 0.14 * var(--t1)));
+  }
+  .criterio { display: grid; font-size: clamp(1rem, 1.7vw, 1.6rem); font-weight: 600; }
+  .criterio span { grid-area: 1 / 1; }
+  .criterio span:first-child { color: var(--color-ink-dim); opacity: calc(1 - var(--t2) * 2); }
+  .criterio span:last-child { color: var(--cat-color); opacity: calc(var(--t2) * 2 - 1); }
+  .linhas { position: relative; flex: 1; }
+  .linha {
+    position: absolute;
+    inset-inline: 0;
+    height: 20%;
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    align-items: center;
+    font-size: clamp(0.75rem, 1.05vw, 1rem);
+    color: var(--color-ink);
+    transform: translateY(calc((var(--de) + (var(--ate) - var(--de)) * var(--t2)) * 100%));
+  }
+  .linha i { display: block; height: 42%; border-radius: 4px; background: rgb(var(--c-surface-3)); }
+  .linha b {
+    display: block;
+    height: 100%;
+    width: calc((var(--vol) + (var(--efi) - var(--vol)) * var(--t2)) * 1%);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--cat-color) calc(35% + 65% * var(--t2)), var(--color-ink-faint));
+  }
+  small { font-size: 0.75rem; color: var(--color-ink-mute); }
+</style>
