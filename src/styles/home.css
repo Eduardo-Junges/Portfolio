@@ -164,6 +164,122 @@
   padding-block: 4rem 3rem;
 }
 
+.home .promessa {
+  font-size: clamp(1.25rem, 2.1vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+  color: #fff;
+}
+
+.home .acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+.home a.testar {
+  padding: 0.65rem 1.25rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 99px;
+  background: var(--color-accent);
+  font-weight: 600;
+  color: #060a14;
+  text-shadow: none;
+  transition: background-color 0.15s;
+}
+
+.home a.testar.leve {
+  background: rgb(var(--c-bg-raised) / 0.9);
+  color: #fff;
+}
+
+.home a.testar:hover {
+  background: #fff;
+  color: #060a14;
+}
+
+/* atalho para quem tem pressa: um ponto por planeta e o contato, sempre à vista */
+.home .atalhos {
+  --astro-mercurio: #b3a898;
+  --astro-venus: #e8b765;
+  --astro-terra: #5b9be8;
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  padding: 0 0.35rem;
+  border: 1px solid var(--color-rule-2);
+  border-radius: 99px;
+  background: rgb(var(--c-bg) / 0.78);
+  font-size: 0.875rem;
+}
+
+.home .atalhos a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding-inline: 0.8rem;
+  color: var(--color-ink-dim);
+  transition: color 0.15s;
+}
+
+.home .atalhos a:is(:hover, [aria-current]) {
+  color: #fff;
+}
+
+.home .atalhos i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--cor);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.home .atalhos a[aria-current] i {
+  transform: scale(1.3);
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.25);
+}
+
+.home .atalhos .contato {
+  border-left: 1px solid var(--color-rule-2);
+  color: var(--color-ink);
+}
+
+@media (width < 48rem) {
+  .home .atalhos span {
+    display: none;
+  }
+
+  /* contatos numa linha só, para o nome não subir até o Sol */
+  .home .final ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .home .final ul a {
+    justify-content: center;
+    gap: 0.4rem;
+    padding-inline: 0.4rem;
+  }
+
+  .home .final ul span span + span {
+    display: none;
+  }
+}
+
+@media (width >= 48rem) {
+  .home .atalhos {
+    top: 1.5rem;
+    left: 1.5rem;
+  }
+}
+
 .home .assina {
   font-size: clamp(2.75rem, 7vw, 6rem);
   line-height: 1.05;

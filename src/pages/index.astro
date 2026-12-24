@@ -3,6 +3,8 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import BotoesRede from '../components/ui/BotoesRede.astro';
 import ProjetoCena from '../components/ui/ProjetoCena.astro';
+import { VIAGEM } from '../data/viagem';
+import { pedirTeste } from '../data/redes';
 import { profile } from '../data/profile';
 import { PLANETA_DO_PROJETO } from '../data/cena';
 import '../styles/home.css';
@@ -21,6 +23,16 @@ const roteiro = projetos.map((p) => PLANETA_DO_PROJETO[p.id] ?? 'netuno');
 
 <Base roteiro={roteiro}>
   <div class="home">
+    <nav class="atalhos" aria-label="Projetos e contato">
+      {projetos.map((p) => (
+        <a href={`#p-${p.id}`} aria-label={VIAGEM[p.id]?.atalho ?? p.data.titulo}>
+          <i style={`--cor: var(--astro-${PLANETA_DO_PROJETO[p.id] ?? 'netuno'}, #7aa2f7)`}></i>
+          <span>{VIAGEM[p.id]?.atalho ?? p.data.titulo}</span>
+        </a>
+      ))}
+      <a class="contato" href="#contato">Contato</a>
+    </nav>
+
     <header class="abertura">
       <div class="palco">
         <svg class="convite" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -29,6 +41,7 @@ const roteiro = projetos.map((p) => PLANETA_DO_PROJETO[p.id] ?? 'netuno');
         <div class="nome">
           <h1 class="font-display">{profile.nomeCurto}</h1>
           <div class="nome-pe">
+            <p class="promessa">{profile.frase}</p>
             <p>{profile.linha}</p>
             <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
               <BotoesRede />
@@ -44,7 +57,13 @@ const roteiro = projetos.map((p) => PLANETA_DO_PROJETO[p.id] ?? 'netuno');
     <footer id="contato" class="final">
       <div class="container-page">
         <p class="assina font-display">{profile.nomeCurto}</p>
-        <h2 class="mt-6 text-xl leading-snug font-semibold tracking-tight text-ink">Falar comigo</h2>
+        <h2 class="mt-5 text-xl leading-snug font-semibold tracking-tight text-ink">
+          Quer testar na sua empresa ou nas suas contas?
+        </h2>
+        <p class="acoes mt-5">
+          <a class="testar" href={pedirTeste('Nexus & PJ')}>Testar o Nexus & PJ</a>
+          <a class="testar leve" href={pedirTeste('Nexus Analytics')}>Testar o Nexus Analytics</a>
+        </p>
         <BotoesRede variante="completo" class="mt-6 max-w-3xl" />
         <p class="label-tec mt-10 flex flex-wrap gap-x-6 gap-y-2 text-ink-faint">
           <a href="/privacidade" class="transition-colors hover:text-ink">Privacidade</a>

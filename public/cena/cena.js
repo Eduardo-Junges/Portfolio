@@ -131,7 +131,7 @@
   var TX = {}, catalogo = null, ROTAS = {};
   var fx = 'full', sel = IDX.terra, geral = false, claro = false, desloc = [0, 0], expo = 1, faixa = 0.12, curv = 34,
       horaSim = null, dias = 0, w = 1, h = 1, dpr = 1, cam = null, tw = null, pos = [], lonP = [], telas = [],
-      ultCam = null, degradou = false, fpsAcc = [], pend = true, rodando = false, ult = 0,
+      ultCam = null, degradou = false, escala = 1, fpsAcc = [], pend = true, rodando = false, ult = 0,
       metricas = { primeiroQuadro: null, comTextura: null };
   var KEY = 'nx-site-cena';
   // câmera ligada à rolagem da home: posição no roteiro e leitura dos projetos (null = desligada), já amortecidas em rol/giro
@@ -238,7 +238,7 @@
   // ── 3. níveis de efeito ─────────────────────────────────────────────────────
   function reduzirMovimento() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function layout() {
-    w = innerWidth; h = innerHeight; dpr = Math.min(window.devicePixelRatio || 1, fx === 'full' ? 1.5 : 1);
+    w = innerWidth; h = innerHeight; dpr = Math.min(window.devicePixelRatio || 1, fx === 'full' ? 1.5 : 1) * escala;
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   }
   function setFx(v) {
@@ -275,7 +275,7 @@
   }
   function poseParada(n, giro) {
     if (n <= 1) return { th: 0.55, R: 21, H: 9.5, F: [0, 0, 0], sx: 0, sy: 0, fov: w / h < 1 ? 62 : 46, luz: 6 };
-    if (n > roteiro.length + 1) return { th: 1.5, R: 19, H: 15, F: [0, 0, 0], sx: 0, sy: w / h < 1 ? -0.62 : -0.3, fov: w / h < 1 ? 62 : 46, luz: 6 };
+    if (n > roteiro.length + 1) return { th: 1.5, R: 19, H: 15, F: [0, 0, 0], sx: w / h < 1 ? 0 : -0.4, sy: w / h < 1 ? -0.62 : -0.3, fov: w / h < 1 ? 62 : 46, luz: 6 };
     return posePlaneta(roteiro[n - 2], clamp(giro - (n - 2), 0, 1));
   }
   function camRoteiro(t, giro) {
@@ -447,7 +447,12 @@
     // queda automática para Reduzido: média de quadro > 36 ms por ~150 quadros
     if (fx === 'full' && document.visibilityState === 'visible' && !degradou && !tw) {
       fpsAcc.push(dt); if (fpsAcc.length > 180) fpsAcc.shift();
-      if (fpsAcc.length >= 150) { var m = fpsAcc.reduce(function (a, b) { return a + b; }, 0) / fpsAcc.length; if (m > 36) { degradou = true; setFx('reduced'); } }
+      if (fpsAcc.length >= 150) { var m = fpsAcc.reduce(function (a, b) { return a + b; }, 0) / fpsAcc.length; if (m > 36) { degradou = true; fpsAcc = []; setFx('reduced'); } }
+    }
+    // ainda pesado no Reduzido (que anda a ~33 ms): desenha em resolução menor, até duas vezes
+    if (fx === 'reduced' && document.visibilityState === 'visible' && escala > 0.45) {
+      fpsAcc.push(dt);
+      if (fpsAcc.length >= 60) { var md = fpsAcc.reduce(function (a, b) { return a + b; }, 0) / fpsAcc.length; fpsAcc = []; if (md > 48) { escala *= 0.66; layout(); } }
     }
     requestAnimationFrame(quadro);
   }

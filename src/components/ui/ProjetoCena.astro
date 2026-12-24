@@ -6,7 +6,8 @@
  */
 import type { CollectionEntry } from 'astro:content';
 import IlustracaoCobranca from './IlustracaoCobranca.astro';
-import { VIAGEM } from '../../data/viagem';
+import { VIAGEM, type Viagem } from '../../data/viagem';
+import { pedirTeste } from '../../data/redes';
 import { rotuloAutoria, rotuloCategoria, rotuloGrupoContexto } from '../../lib/formato';
 
 interface Props {
@@ -15,7 +16,13 @@ interface Props {
 
 const { projeto: p } = Astro.props;
 const d = p.data;
-const v = VIAGEM[p.id] ?? { passos: [], frase: d.resumo, cartoes: [] };
+const v: Viagem = VIAGEM[p.id] ?? {
+  atalho: d.titulo,
+  publico: rotuloGrupoContexto[d.contexto],
+  passos: [],
+  frase: d.resumo,
+  cartoes: [],
+};
 const comVisor = v.passos.length > 0;
 ---
 
@@ -26,7 +33,7 @@ const comVisor = v.passos.length > 0;
         <div class="texto">
           <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span class="chip"><span class="chip-dot" aria-hidden="true"></span>{rotuloCategoria[d.categoria]}</span>
-            <span class="label-tec">{rotuloGrupoContexto[d.contexto]}</span>
+            <span class="label-tec">{v.publico}</span>
           </div>
           <h2 id={`p-${p.id}`} class="titulo">{d.titulo}</h2>
           <p class="subtitulo">{d.subtitulo}</p>
@@ -76,7 +83,10 @@ const comVisor = v.passos.length > 0;
         )}
         <div class="pe">
           <p class="label-tec">{rotuloAutoria[d.autoria]} · {d.ferramentas.slice(0, 4).join(' · ')}</p>
-          <a href={`/projetos/${p.id}`}>{v.ilustracao || !comVisor ? 'Ler o caso completo →' : 'Mexer na demonstração →'}</a>
+          <div class="acoes">
+            <a href={`/projetos/${p.id}`}>{v.ilustracao || !comVisor ? 'Ler o caso completo →' : 'Mexer na demonstração →'}</a>
+            {v.testar && <a class="testar" href={pedirTeste(d.titulo)}>Quero testar</a>}
+          </div>
         </div>
       </div>
     </div>

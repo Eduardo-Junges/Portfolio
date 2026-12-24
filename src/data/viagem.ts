@@ -15,6 +15,12 @@ export interface Passo {
 }
 
 export interface Viagem {
+  /** nome curto, para o menu do topo */
+  atalho: string;
+  /** para quem é: a primeira coisa que se lê do projeto */
+  publico: string;
+  /** produto que dá para pedir para testar */
+  testar?: boolean;
   passos: Passo[];
   /** ilustração própria, para projeto sem telas */
   ilustracao?: 'cobranca';
@@ -24,6 +30,9 @@ export interface Viagem {
 
 export const VIAGEM: Record<string, Viagem> = {
   'nexus-pj': {
+    atalho: 'Nexus & PJ',
+    publico: 'Para empresas',
+    testar: true,
     passos: [
       {
         titulo: 'Quanto tem de verdade agora',
@@ -58,6 +67,9 @@ export const VIAGEM: Record<string, Viagem> = {
     ],
   },
   'nexus-analytics': {
+    atalho: 'Nexus Analytics',
+    publico: 'Para você',
+    testar: true,
     passos: [
       {
         titulo: 'Os extratos chegam sozinhos',
@@ -66,32 +78,16 @@ export const VIAGEM: Record<string, Viagem> = {
         lupa: { x: 513, y: 77, w: 413, h: 133 },
       },
       {
-        titulo: 'Visão geral: como está o mês',
-        texto: 'Saldo, economia, reserva e o calendário de gasto, sem refazer planilha.',
-        tela: { arquivo: 'an-visao', altura: 909, alt: 'Painel Visão geral' },
-        lupa: { x: 669, y: 687, w: 326, h: 192 },
-        peso: 0.8,
-      },
-      {
         titulo: 'Despesas: pra onde foi',
         texto: 'Conta e cartão somados, por categoria e subcategoria, contra a mediana.',
         tela: { arquivo: 'an-despesas', altura: 861, alt: 'Painel Despesas' },
         lupa: { x: 101, y: 127, w: 324, h: 174 },
-        peso: 0.8,
-      },
-      {
-        titulo: 'Cartões: antes da fatura fechar',
-        texto: 'Fatura contra a média e o limite, parcelas e dias até o vencimento.',
-        tela: { arquivo: 'an-cartoes', altura: 944, alt: 'Painel Cartões de crédito' },
-        lupa: { x: 101, y: 473, w: 330, h: 182 },
-        peso: 0.8,
       },
       {
         titulo: 'Investimentos: quanto já rende',
         texto: 'Aportes por mês, alocação por tipo e o aportado contra o rendimento.',
         tela: { arquivo: 'an-investimentos', altura: 922, alt: 'Painel Investimentos' },
         lupa: { x: 101, y: 127, w: 580, h: 90 },
-        peso: 0.8,
       },
       {
         titulo: 'Projeções: o que vem pela frente',
@@ -108,6 +104,8 @@ export const VIAGEM: Record<string, Viagem> = {
     ],
   },
   'remodelamento-contas-a-receber': {
+    atalho: 'Contas a receber',
+    publico: 'Case em empresa',
     ilustracao: 'cobranca',
     passos: [
       { titulo: 'A conta que mudou a conversa', texto: 'Uma venda não recebida custava mais que o próprio produto.' },

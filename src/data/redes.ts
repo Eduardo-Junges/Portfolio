@@ -29,6 +29,10 @@ export interface Rede {
 
 export const EMAIL = 'h.junges.14@gmail.com';
 
+/** convite de venda: abre o e-mail com o assunto pronto */
+export const pedirTeste = (produto: string) =>
+  `mailto:${EMAIL}?subject=${encodeURIComponent(`Quero testar o ${produto}`)}`;
+
 export const redes: readonly Rede[] = [
   {
     id: 'email',

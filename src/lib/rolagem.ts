@@ -32,6 +32,8 @@ const PAUSA = 0.5; // resumo parado
 const SAI = 0.7; // resumo sai e a câmera já parte
 const VOO = [1.45, 0.6]; // começa antes e termina depois do topo da seção
 
+const atalhos = $$('.atalhos a', document);
+
 const projetos = $$('.projeto', document).map((el) => {
   const legendas = $$('.legenda', el);
   // onde cada passo começa e acaba, em alturas de tela
@@ -133,6 +135,8 @@ function atualizar() {
     lidos += trecho(h, SURGE[1], p.lado + LADO + PAUSA);
     desenhar(p, h);
   });
+  const aqui = y > topoFinal - alt / 2 ? projetos.length : projetos.filter((p) => y > p.topo - alt * 0.3).length - 1;
+  atalhos.forEach((a, i) => (i === aqui ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
   t += trecho(y, topoFinal - alt * VOO[0], topoFinal);
   cena?.setRolagem(t, lidos);
 }
@@ -160,6 +164,17 @@ window.addEventListener('resize', () => {
 });
 document.fonts.ready.then(() => agendar(true));
 new MutationObserver(() => agendar(true)).observe(raiz, { attributes: true, attributeFilter: ['data-efeitos', 'class'] });
+
+// atalho do topo: pula até a chegada no planeta e rola só o trecho em que o projeto sobe
+atalhos.forEach((a, i) =>
+  a.addEventListener('click', (e) => {
+    if (!imersivo) return;
+    e.preventDefault();
+    const p = projetos[i];
+    window.scrollTo({ top: p ? p.topo : topoFinal - alt * 0.4, behavior: 'instant' });
+    window.scrollTo({ top: p ? p.topo + alt * (SURGE[1] + 0.12) : raiz.scrollHeight, behavior: 'smooth' });
+  }),
+);
 
 // teclado: o link do resumo pode estar fora da tela; o foco leva a rolagem até ele
 document.addEventListener('focusin', (e) => {

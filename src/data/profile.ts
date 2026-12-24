@@ -36,10 +36,10 @@ export const profile = {
    * anonimizado — não há como responder nomeando. Indústria e varejo dizem o
    * mesmo tamanho de experiência e batem com o LinkedIn.
    */
+  frase: 'Eu enxergo o sistema inteiro: do extrato no banco à cobrança na loja.',
   linha:
-    'Os projetos que eu construí e os que estou construindo agora — sistemas, agentes de IA, ' +
-    'reformulação de processo financeiro. Por trás deles, mais de cinco anos em finanças e ' +
-    'sistemas, entre indústria e varejo.',
+    'Construo sistemas financeiros para empresas e para a vida de quem usa. Por trás deles, mais ' +
+    'de cinco anos em finanças e sistemas, entre indústria e varejo.',
 
   /*
    * Não existe `local` aqui, e é decisão consciente. A cidade, combinada com o
