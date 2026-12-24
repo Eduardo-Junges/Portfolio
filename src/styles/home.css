@@ -1,0 +1,254 @@
+/* ============================================================
+   HOME — a viagem pela rolagem (src/lib/rolagem.ts)
+   Primeiro o modo parado (sem JS, sem WebGL, efeitos desligados, tela muito
+   baixa): tudo empilhado e legível. O modo imersivo só acrescenta.
+   ============================================================ */
+.home .abertura,
+.home .projeto .palco {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 5rem 1.5rem 2rem;
+}
+
+.home .nome h1 {
+  font-size: clamp(2.75rem, 7vw, 6rem);
+  line-height: 1.05;
+}
+
+.home .nome-pe {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+  margin-top: 1rem;
+  max-width: 40rem;
+  line-height: 1.65;
+  color: var(--color-ink);
+}
+
+.home .convite {
+  display: none;
+}
+
+.home .pista {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.home .folha {
+  min-width: 0;
+  padding: 1.75rem;
+  border: 1px solid var(--color-rule-2);
+  border-radius: var(--radius-lg);
+  background: rgb(var(--c-bg-raised) / 0.92);
+  box-shadow: var(--sombra-card);
+}
+
+.home .titulo {
+  margin-block: 0.6em 0 !important;
+  font-size: clamp(1.75rem, 3vw, 2.5rem) !important;
+  line-height: 1.12 !important;
+}
+
+.home .subtitulo {
+  margin-top: 0.6rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--color-ink);
+}
+
+.home .bloco {
+  border-top: 1px solid var(--color-rule-2);
+  padding-top: 1em;
+}
+
+.home .bloco .label-tec + p {
+  margin-top: 0.4rem;
+}
+
+.home .final {
+  padding-block: 4rem 3rem;
+}
+
+/* cena parada atrás do texto: apagada por igual, sem véu */
+html:has(.home)[data-cena-viva] #nx-cena {
+  opacity: 0.3;
+}
+
+/* ---- modo imersivo ---------------------------------------- */
+@media (height >= 28rem) {
+  html:is([data-efeitos='completo'], [data-efeitos='reduzido']):not(.nx-cena-sem-gl):has(.home) {
+    background: #000;
+
+    &[data-cena-viva] #nx-cena {
+      opacity: 1;
+    }
+
+    & .home .palco {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      max-width: none;
+      padding: 0;
+      overflow: clip;
+    }
+
+    /* abertura */
+    & .home .abertura {
+      height: 330svh;
+      max-width: none;
+      padding: 0;
+    }
+
+    & .home .nome {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(3.5rem, 9svh, 6rem) 1.5rem clamp(2rem, 6svh, 4rem);
+      text-align: center;
+      text-shadow: 0 0 1.5rem rgb(0 0 0 / 0.9), 0 0 0.35rem rgb(0 0 0 / 0.8);
+      opacity: 0;
+    }
+
+    & .home .nome-pe {
+      align-items: center;
+      margin: 0;
+    }
+
+    & .home .convite {
+      position: absolute;
+      bottom: 1.75rem;
+      left: calc(50% - 0.875rem);
+      display: block;
+      width: 1.75rem;
+      color: var(--color-ink);
+      animation: convite 2.2s ease-in-out infinite;
+    }
+
+    /* projeto: a altura da seção (= quanto rola) vem do script, medida pelo conteúdo */
+    & .home .projeto {
+      --altura: min(80svh, 46rem);
+      --recuo: 1.75rem;
+      --coluna: 29rem;
+      min-height: 400svh;
+    }
+
+    & .home .pista {
+      position: absolute;
+      top: calc((100svh - var(--altura)) / 2);
+      left: 0;
+      display: flex;
+      gap: 1.5rem;
+      width: max-content;
+      height: var(--altura);
+      opacity: 0;
+      will-change: transform;
+    }
+
+    & .home .folha {
+      flex: none;
+      height: 100%;
+      padding: var(--recuo);
+      background: rgb(var(--c-bg-raised) / 0.9);
+    }
+
+    & .home .colunas {
+      width: var(--coluna);
+      height: 100%;
+      column-width: var(--coluna);
+      column-gap: 3rem;
+      column-fill: auto;
+      font-size: 0.9375rem;
+      line-height: 1.62;
+      orphans: 2;
+      widows: 2;
+
+      & > :first-child {
+        margin-top: 0;
+      }
+
+      & :is(h2, h3) {
+        margin-top: 1.5em;
+        break-after: avoid;
+      }
+
+      & :is(.bloco, .etiquetas, figure, li) {
+        break-inside: avoid;
+      }
+    }
+
+    & .home .folha-demo {
+      width: calc(var(--coluna) + 2 * var(--recuo));
+      --altura-demo: calc(var(--altura) - 2 * var(--recuo) - 4.5rem);
+    }
+
+    /* linha do tempo larga: aparece inteira e corre com a página, sem rolagem própria */
+    & .home .folha-regua {
+      display: grid;
+      align-items: center;
+
+      & .regua {
+        width: 60rem;
+        margin: 0;
+      }
+    }
+
+    & .home .assinatura {
+      height: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    & .home .folha-demo {
+      overflow: clip;
+    }
+
+    & .home .folha-larga {
+      width: min(60rem, 88vw);
+    }
+
+    /* a demo não pode engolir a rolagem: só recebe o mouse depois de um clique */
+    & .home .moldura {
+      cursor: pointer;
+    }
+
+    & .home .moldura:not(.ativa) iframe {
+      pointer-events: none;
+    }
+
+    & .home .final {
+      display: flex;
+      align-items: flex-end;
+      min-height: 100svh;
+      text-shadow: 0 0 1rem rgb(0 0 0 / 0.9);
+    }
+
+    @media (width < 48rem) {
+      & .home .projeto {
+        --altura: 66svh;
+        --recuo: 1.25rem;
+        --coluna: calc(86vw - 2.5rem);
+      }
+
+      & .home .pista {
+        top: calc(97svh - var(--altura));
+        gap: 1rem;
+      }
+    }
+  }
+}
+
+@keyframes convite {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(-4px);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translateY(4px);
+  }
+}

@@ -100,7 +100,7 @@
     ' else{alb=surf(q);}',
     ' alb=pow(alb,vec3(2.2));float dif=max(ndl,0.0);float dist=length(vW);float I=1.9/(.55+.0068*dist*dist);',
     ' float sh=1.0;if(uHasRing>.5){float dn=dot(L,uRingN);if(abs(dn)>1e-4){float t=dot(uC-vW,uRingN)/dn;if(t>0.0){vec3 hp=vW+L*t;sh=1.0-ringOp(length(hp-uC)/uR)*.85;}}}',
-    ' vec3 col=alb*(dif*I*sh*uTint+uAmb);vec3 H=normalize(L+V);col+=vec3(1.0,.93,.8)*pow(max(dot(N,H),0.0),80.0)*gSpec*.7*dif*I*sh;',
+    ' vec3 col=alb*(dif*I*sh*uTint+uAmb);vec3 H=normalize(L+V);col+=vec3(1.0,.93,.8)*pow(max(dot(N,H),0.0),80.0)*gSpec*.25*dif*I*sh;',
     ' float rim=pow(1.0-max(dot(N,V),0.0),2.5);col+=uAtm.rgb*rim*uAtm.a*smoothstep(-.25,.5,ndl)*.55*I;',
     ' col+=emi;col*=uExp;col=col/(1.0+col*.15);gl_FragColor=vec4(pow(col,vec3(.4545)),1.0);}'].join('\n');
   var VS_R = ['attribute vec2 aR;uniform mat4 uVP;uniform vec3 uC,uU,uV;uniform float uR,uIn,uOut;varying vec3 vW;varying float vRho;varying float vU;',
@@ -134,8 +134,8 @@
       ultCam = null, degradou = false, fpsAcc = [], pend = true, rodando = false, ult = 0,
       metricas = { primeiroQuadro: null, comTextura: null };
   var KEY = 'nx-site-cena';
-  // câmera ligada à rolagem da home: alvo 0..1 (null = desligada) e o valor amortecido que é desenhado
-  var rolAlvo = null, rol = 0, ROL_VOO = 0.7, ROL_AMORT = 160;
+  // câmera ligada à rolagem da home: posição no roteiro e leitura dos projetos (null = desligada), já amortecidas em rol/giro
+  var roteiro = [], galaxia = null, rolAlvo = null, rol = 0, giroAlvo = 0, giro = 0, ROL_AMORT = 160;
 
   function cria(tipo, src, erros) {
     var s = gl.createShader(tipo); gl.shaderSource(s, src); gl.compileShader(s);
@@ -264,22 +264,34 @@
   /* Visão geral (a home): o sistema inteiro visto de cima e de lado, o Sol fora do centro. */
   function alvoGeral() { return { th: 0.55, R: 21, H: 9.5, F: [0, 0, 0], sx: desloc[0], sy: desloc[1] - 0.1, fov: 46 }; }
   function suave(a, b, x) { return (1 - Math.cos(Math.PI * clamp((x - a) / (b - a), 0, 1))) / 2; }
-  function misturaCam(a, b, e) {
-    return { th: a.th + angR(b.th, a.th) * e, R: lerp(a.R, b.R, e), H: lerp(a.H, b.H, e), F: lerp3(a.F, b.F, e),
-             sx: lerp(a.sx, b.sx, e), sy: lerp(a.sy, b.sy, e), fov: lerp(a.fov, b.fov, e), luz: lerp(a.luz, b.luz, e) };
+  /* Paradas da home: 0 = galáxia, 1 = sistema inteiro, 2.. = planetas do roteiro, última = recuo final. */
+  function posePlaneta(i, g) {
+    var b = B[i], p = pos[i], pe = w / h < 1, tam = pe ? 0.3 * w / h : 0.33,     // raio do planeta em alturas de tela
+        fov = 40, d = b.pr / (tam * 2 * Math.tan(fov / 2 * D2R)), el = (16 - 6 * g) * D2R,
+        a = Math.atan2(-p[2], -p[0]) + lerp(0.5, 1.25, g),                        // lado iluminado; o terminador avança com a leitura
+        eye = add(p, [d * Math.cos(el) * Math.cos(a), d * Math.sin(el), d * Math.cos(el) * Math.sin(a)]);
+    return { th: Math.atan2(eye[2], eye[0]), R: Math.hypot(eye[0], eye[2]), H: eye[1], F: p,
+             sx: pe ? 0 : 0.5, sy: pe ? -0.56 : 0, fov: fov, luz: b.orb, flash: 0.72 };
   }
-  /* Cena da home: visão geral -> close de Saturno (0..ROL_VOO) -> recuo até ver o sistema de cima (..1).
-     Seno e não cúbica: a rolagem já tem ritmo próprio, e a cúbica dobra o pico de velocidade no meio. */
-  function camRolagem(t) {
-    var ini = alvoGeral(), s = pos[IDX.saturno], ths = Math.atan2(s[2], s[0]), longe = Math.max(1, 1.1 / (w / h));
-    ini.luz = 6;
-    var perto = { th: ths + 0.3 * longe, R: 10.2, H: 1.25 * longe, F: s, sx: 0, sy: 0, fov: 40, luz: B[IDX.saturno].orb };
-    if (t <= ROL_VOO) return misturaCam(ini, perto, suave(0.06, 0.7, t / ROL_VOO));
-    var fim = { th: ths - 0.5, R: 17, H: 19, F: [0, 0, 0], sx: desloc[0], sy: 0, fov: 46, luz: 6 };
-    return misturaCam(perto, fim, suave(ROL_VOO, 1, t));
+  function poseParada(n, giro) {
+    if (n <= 1) return { th: 0.55, R: 21, H: 9.5, F: [0, 0, 0], sx: 0, sy: 0, fov: w / h < 1 ? 62 : 46, luz: 6 };
+    if (n > roteiro.length + 1) return { th: 1.5, R: 19, H: 15, F: [0, 0, 0], sx: 0, sy: -0.3, fov: w / h < 1 ? 62 : 46, luz: 6 };
+    return posePlaneta(roteiro[n - 2], clamp(giro - (n - 2), 0, 1));
+  }
+  function camRoteiro(t, giro) {
+    var n = Math.min(Math.floor(t), roteiro.length + 1), x = t - n;
+    if (n === 0) {
+      // mergulho: a galáxia some enquanto o sistema cresce de um ponto de luz (distância em escala log)
+      var c = poseParada(1, 0), k = Math.pow(60, 1 - suave(0.3, 1, x));
+      c.R *= k; c.H *= k; c.gal = x / 0.6; c.forca = ss(0.26, 0.56, x);
+      return c;
+    }
+    var a = poseParada(n, giro), b = poseParada(n + 1, giro), e = suave(0, 1, x), olhar = suave(0, 0.7, x), alto = Math.sin(Math.PI * e);
+    return { th: a.th + angR(b.th, a.th) * e, R: lerp(a.R, b.R, e) + alto * 0.5, H: lerp(a.H, b.H, e) + alto * 0.55, F: lerp3(a.F, b.F, olhar),
+             sx: lerp(a.sx, b.sx, e), sy: lerp(a.sy, b.sy, e), fov: lerp(a.fov, b.fov, e), luz: lerp(a.luz, b.luz, e), flash: lerp(a.flash || 1, b.flash || 1, e) };
   }
   function alvoCam() {
-    if (geral) return rolAlvo == null || fx === 'off' ? alvoGeral() : camRolagem(rol);
+    if (geral) return rolAlvo == null || fx === 'off' ? alvoGeral() : camRoteiro(rol, giro);
     var p = pos[sel], b = B[sel], u = norm([p[0], 0, p[2]]), rho = curv * D2R, Rc = b.pr / Math.sin(rho), tH = Math.tan(FOV_SISTEMA / 2 * D2R), alvo = -1 + 2 * faixa;
     function camEm(al) { return add(p, [u[0] * Rc * Math.cos(al), Rc * Math.sin(al), u[2] * Rc * Math.cos(al)]); }
     function limbo(al) { var C = camEm(al), ax = norm(scl(C, -1)), dp = norm(sub(p, C)), g = Math.acos(clamp(dot(ax, dp), -1, 1)); return -Math.tan(g - rho) / tH; }
@@ -343,13 +355,13 @@
     }
     if (!estrelas) estrelas = gerarEstrelas(fx);
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(PS.p);
-    gl.uniformMatrix4fv(U(PS, 'uVP'), false, m.VPr); gl.uniform1f(U(PS, 'uSc'), dpr); gl.uniform1f(U(PS, 'uB'), 1 - 0.22 * ss(-6, 25, alt));
+    gl.uniformMatrix4fv(U(PS, 'uVP'), false, m.VPr); gl.uniform1f(U(PS, 'uSc'), dpr); gl.uniform1f(U(PS, 'uB'), brilho * (1 - 0.22 * ss(-6, 25, alt)));
     attr(PS, 'aD', estrelas.d, 3); attr(PS, 'aC', estrelas.c, 4); gl.drawArrays(gl.POINTS, 0, estrelas.n); solta();
   }
 
   function desenharSistema(now, dt) {
     var d = agoraSim(), j = A.jd(d), hl = horaSim == null ? A.horaLocal(d) : horaSim, alt = A.altitude(d, hl);
-    if (rolAlvo != null) rol += (rolAlvo - rol) * (1 - Math.exp(-dt / ROL_AMORT));
+    if (rolAlvo != null) { var am = 1 - Math.exp(-dt / ROL_AMORT); rol += (rolAlvo - rol) * am; giro += (giroAlvo - giro) * am; }
     posicoes(d); cam = camAgora(now); ultCam = cam;
     // exposição automática: perto do Sol a câmera "fecha", longe ela "abre" (como o olho)
     var rS = geral ? cam.luz || 6 : B[sel].orb, Isel = 1.9 / (0.55 + 0.0068 * rS * rS), eAlvo = clamp(2.79 / Isel, 0.75, 1.8) * (claro ? 1.12 : 1);
@@ -358,7 +370,10 @@
     var m = matrizes(cam, cam.fov || FOV_SISTEMA), eye = m.eye, VP = m.VP;
     var morno = ss(-4, 30, alt), tint = [1, lerp(0.8, 0.97, morno), lerp(0.62, 0.92, morno)], tempo = now / 1000;
     gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, claro ? 0 : 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    if (!claro) ceuEEstrelas(m, alt, 1);
+    var forca = cam.forca == null ? 1 : cam.forca;
+    if (!claro && forca > 0) ceuEEstrelas(m, alt, forca);
+    if (galaxia && cam.gal < 1) galaxia.desenhar(clamp(cam.gal, 0, 1), 1 - ss(0.7, 1, cam.gal), dt, fx, w / h, dpr);
+    if (forca <= 0) return;
     // órbitas e cinturão
     gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); misturaAlfa(); gl.useProgram(PL.p);
     gl.uniformMatrix4fv(U(PL, 'uVP'), false, VP); gl.uniform1f(U(PL, 'uPs'), 1.4 * dpr);
@@ -371,7 +386,7 @@
     gl.disable(gl.BLEND); gl.depthMask(true); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.frontFace(gl.CCW);
     var fpx = (h / 2) / Math.tan((cam.fov || FOV_SISTEMA) / 2 * D2R);
     var sunRot = A.base([0, 1, 0], null, (j * 24 / 609.1) * TAU), sd = Math.max(0.1, Math.hypot(eye[0], eye[1], eye[2])),
-        angS = clamp(Math.asin(Math.min(0.99, SUNR / sd)), 2.6 * D2R, 6 * D2R), sunRv = sd * Math.sin(angS);
+        angS = clamp(Math.asin(Math.min(0.99, SUNR / sd)), 2.6 * D2R * lerp(0.08, 1, forca * forca), 6 * D2R), sunRv = sd * Math.sin(angS);
     corpo(VP, eye, tint, tempo, [0, 0, 0], sunRv, sunRot, 0, [0, 0, 0, 0], octPara(fpx * sunRv / sd), null, TX.sol);
     telas = [];
     for (i = 0; i < B.length; i++) {
@@ -385,7 +400,7 @@
     // Lua: fase real, a mesma face sempre virada para a Terra
     var iT = IDX.terra, lm = (lonP[iT] + 180 + 360 * A.idadeLua(j)) * D2R, mp = add(pos[iT], [MOOND * Math.cos(lm), 0, -MOOND * Math.sin(lm)]);
     var md = Math.hypot(mp[0] - eye[0], mp[1] - eye[1], mp[2] - eye[2]) || 1;
-    corpo(VP, eye, tint, tempo, mp, MOONR, A.base([0, 1, 0], norm(sub(pos[iT], mp)), 0), 1, [0, 0, 0, 0], octPara(fpx * MOONR / md), null, TX.lua);
+    corpo(VP, eye, tint, tempo, mp, MOONR * ss(0.25, 0.5, md), A.base([0, 1, 0], norm(sub(pos[iT], mp)), 0), 1, [0, 0, 0, 0], octPara(fpx * MOONR / md), null, TX.lua);
     gl.disable(gl.CULL_FACE);
     // anéis de Saturno (com sombra do planeta)
     var S = B[IDX.saturno], nr = S.poleW, uu = norm(cross(nr, Math.abs(nr[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])), vv = cross(nr, uu);
@@ -403,7 +418,7 @@
     gl.uniform3fv(U(PG, 'uRt'), m.rt); gl.uniform3fv(U(PG, 'uUp'), m.up); attr(PG, 'aQ', quad, 2);
     var Ks = clamp(Math.tan(36 * D2R) * Math.hypot(eye[0], eye[1], eye[2]) / sunRv, 2.2, 7);
     gl.uniform3fv(U(PG, 'uC'), [0, 0, 0]); gl.uniform1f(U(PG, 'uS'), sunRv * Ks); gl.uniform1f(U(PG, 'uK'), Ks); gl.uniform1f(U(PG, 'uMode'), 0);
-    gl.uniform3fv(U(PG, 'uCol'), scl(tint, 0.95 * Math.min(expo, 1.1) * (0.6 + 0.4 * angS / (6 * D2R)))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform3fv(U(PG, 'uCol'), scl(tint, 0.95 * Math.min(expo, 1.1) * (0.6 + 0.4 * angS / (6 * D2R)) * forca)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     for (i = 0; i < B.length; i++) {
       var at = B[i].atm; if (!at[3]) continue;
       var ds = norm(scl(pos[i], -1)), sd2 = [dot(ds, m.rt), dot(ds, m.up)], l2 = Math.hypot(sd2[0], sd2[1]) || 1;
@@ -447,10 +462,10 @@
     tw = (fx === 'off' || !de) ? null : { de: de, t0: performance.now(), dur: dur, fovEase: !!opts.fovEase, arco: opts.arco };
     pend = true;
   }
-  /* t = 0..1 (posição na página) ou null para voltar à visão geral parada. */
-  function setRolagem(t) {
-    if (rolAlvo == null && t != null) rol = t;
-    rolAlvo = t; pend = true;
+  /* t = posição no roteiro (ver poseParada); g = projetos já lidos, com fração. null volta à visão parada. */
+  function setRolagem(t, g) {
+    if (rolAlvo == null && t != null) { rol = t; giro = g; }
+    rolAlvo = t; giroAlvo = g || 0; pend = true;
   }
   function nomeAtual() { return geral ? 'sol' : B[sel].n; }
   function guardar() {
@@ -481,13 +496,19 @@
     var erros = [];
     PP = prog(VS_P, FS_P, erros); PR = prog(VS_R, FS_R, erros); PG = prog(VS_G, FS_G, erros); PS = prog(VS_S, FS_S, erros);
     PL = prog(VS_L, FS_L, erros); PK = prog(VS_K, FS_K, erros);
+    if (o.roteiro && window.CenaGalaxia) {
+      roteiro = o.roteiro.map(function (n) { return IDX[n]; });
+      galaxia = window.CenaGalaxia({ gl: gl, prog: prog, buf: buf, attr: attr, solta: solta, U: U, mmul: mmul, lookAt: lookAt, frustum: frustum,
+                                     PREC: PREC, erros: erros, quad: function () { return quad; } });
+    }
     if (erros.length) { root.classList.add('nx-cena-sem-gl'); root.setAttribute('data-cena-erro', erros.join(' | ').slice(0, 300)); return null; }
     W2G = A.matW2G(); geometria(); root.setAttribute('data-fx', fx); layout(); lerTema();
     new MutationObserver(lerTema).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-    var anterior = lido(), planeta = o.planeta || (anterior && anterior.planeta) || 'sol';
+    // a home sempre abre na galáxia: não continua o voo da página anterior
+    var anterior = galaxia ? null : lido(), planeta = o.planeta || (anterior && anterior.planeta) || 'sol';
     geral = planeta === 'sol'; sel = geral ? IDX.terra : (IDX[planeta] == null ? IDX.terra : IDX[planeta]);
     root.style.setProperty('--pc', geral ? '#f5b041' : B[sel].ac);
-    carregarTexturas(geral ? [] : texturasDe(sel)); carregarCatalogo();
+    carregarTexturas(roteiro.length ? texturasDe(roteiro[0]) : geral ? [] : texturasDe(sel)); carregarCatalogo();
     if (anterior && anterior.cam && fx !== 'off') {
       ultCam = anterior.cam;
       if (anterior.planeta !== planeta) selecionar(planeta, { de: anterior.cam });
@@ -526,7 +547,7 @@
     var rotas = {}; try { rotas = JSON.parse(c.dataset.rotas || '{}'); } catch (e) { }
     var desl = [0, 0]; try { desl = JSON.parse(c.dataset.desloc || '[0,0]'); } catch (e) { }
     var api = iniciar({ canvas: c, base: c.dataset.base, versao: c.dataset.versao, rotas: rotas, planeta: c.dataset.planeta || null,
-                        fx: nivelSalvo(), desloc: desl });
+                        fx: nivelSalvo(), desloc: desl, roteiro: c.dataset.roteiro ? JSON.parse(c.dataset.roteiro) : null });
     if (!api) return;
     // clicar num planeta (numa área VAZIA da página — nunca através de texto ou card) leva à página dele
     var vazio = function (el) { return !!(el && (el === document.body || el === document.documentElement || (el.hasAttribute && el.hasAttribute('data-cena-vazio')))); };
@@ -566,5 +587,7 @@
     var comecar = lido() ? vai : armar;
     if (document.readyState === 'complete') comecar(); else addEventListener('load', comecar, { once: true });
   }
-  quandoLivre();
+  // a home abre na cena: lá ela é o primeiro conteúdo e não espera sinal de uso
+  var tela0 = document.getElementById('nx-cena');
+  if (tela0 && tela0.dataset.roteiro) auto(); else quandoLivre();
 })();

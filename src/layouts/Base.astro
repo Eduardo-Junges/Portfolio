@@ -34,9 +34,11 @@ interface Props {
   descricao?: string;
   /** planeta do fundo vivo ('sol' = visão geral do sistema). Ver src/data/cena.ts */
   planeta?: string;
+  /** só a home: planetas visitados pela rolagem, em ordem. Liga a galáxia e tira o véu. */
+  roteiro?: string[];
 }
 
-const { titulo = profile.seo.titulo, descricao = profile.seo.descricao, planeta = 'sol' } = Astro.props;
+const { titulo = profile.seo.titulo, descricao = profile.seo.descricao, planeta = 'sol', roteiro } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
@@ -102,9 +104,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       data-versao={VERSAO_CENA}
       data-planeta={planeta}
       data-rotas={JSON.stringify(ROTAS_DA_CENA)}
+      data-roteiro={roteiro && JSON.stringify(roteiro)}
       data-desloc="[-0.42,0.06]"></canvas>
-    <div id="nx-cena-veu" aria-hidden="true"></div>
+    {!roteiro && <div id="nx-cena-veu" aria-hidden="true"></div>}
     <script is:inline src={`/cena/astro.js?v=${VERSAO_CENA}`} defer></script>
+    {roteiro && <script is:inline src={`/cena/galaxia.js?v=${VERSAO_CENA}`} defer></script>}
     <script is:inline src={`/cena/cena.js?v=${VERSAO_CENA}`} defer></script>
 
     <a
