@@ -9,8 +9,7 @@
 export const PLANETA_DO_PROJETO: Record<string, string> = {
   'nexus-pj': 'mercurio',
   'nexus-analytics': 'venus',
-  'painel-eficiencia-cartao': 'terra',
-  'remodelamento-contas-a-receber': 'marte',
+  'remodelamento-contas-a-receber': 'terra',
 };
 
 export const PLANETA_SOBRE = 'jupiter';
@@ -23,4 +22,4 @@ export const ROTAS_DA_CENA: Record<string, string> = {
 };
 
 /** muda quando as texturas ou o motor mudarem — invalida o cache dos arquivos de /cena */
-export const VERSAO_CENA = '6';
+export const VERSAO_CENA = '7';

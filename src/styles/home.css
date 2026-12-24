@@ -164,6 +164,12 @@
   padding-block: 4rem 3rem;
 }
 
+.home .assina {
+  font-size: clamp(2.75rem, 7vw, 6rem);
+  line-height: 1.05;
+  color: #fff;
+}
+
 /* cena parada atrás do texto: apagada por igual, sem véu */
 html:has(.home)[data-cena-viva] #nx-cena {
   opacity: 0.3;

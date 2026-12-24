@@ -1,4 +1,7 @@
 {
+  "redirects": [
+    { "source": "/projetos/painel-eficiencia-cartao", "destination": "/", "permanent": false }
+  ],
   "headers": [
     {
       "source": "/mockups/(.*)",

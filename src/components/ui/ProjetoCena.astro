@@ -5,7 +5,6 @@
  * Sem efeitos, as mesmas peças empilham no fluxo normal.
  */
 import type { CollectionEntry } from 'astro:content';
-import IlustracaoRanking from './IlustracaoRanking.astro';
 import IlustracaoCobranca from './IlustracaoCobranca.astro';
 import { VIAGEM } from '../../data/viagem';
 import { rotuloAutoria, rotuloCategoria, rotuloGrupoContexto } from '../../lib/formato';
@@ -43,7 +42,6 @@ const comVisor = v.passos.length > 0;
         {comVisor && (
           <div class="visor">
             <div class="aparelho">
-              {v.ilustracao === 'ranking' && <IlustracaoRanking />}
               {v.ilustracao === 'cobranca' && <IlustracaoCobranca />}
               {v.passos.map(({ tela: t }) => t && (
                 <div class="tela" style={`--extra:${(1 - 850 / t.altura) * 100}`}>

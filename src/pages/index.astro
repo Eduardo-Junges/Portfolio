@@ -43,7 +43,8 @@ const roteiro = projetos.map((p) => PLANETA_DO_PROJETO[p.id] ?? 'netuno');
 
     <footer id="contato" class="final">
       <div class="container-page">
-        <h2 class="text-xl leading-snug font-semibold tracking-tight text-ink">Falar comigo</h2>
+        <p class="assina font-display">{profile.nomeCurto}</p>
+        <h2 class="mt-6 text-xl leading-snug font-semibold tracking-tight text-ink">Falar comigo</h2>
         <BotoesRede variante="completo" class="mt-6 max-w-3xl" />
         <p class="label-tec mt-10 flex flex-wrap gap-x-6 gap-y-2 text-ink-faint">
           <a href="/privacidade" class="transition-colors hover:text-ink">Privacidade</a>

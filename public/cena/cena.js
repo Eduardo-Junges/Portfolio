@@ -275,7 +275,7 @@
   }
   function poseParada(n, giro) {
     if (n <= 1) return { th: 0.55, R: 21, H: 9.5, F: [0, 0, 0], sx: 0, sy: 0, fov: w / h < 1 ? 62 : 46, luz: 6 };
-    if (n > roteiro.length + 1) return { th: 1.5, R: 19, H: 15, F: [0, 0, 0], sx: 0, sy: -0.3, fov: w / h < 1 ? 62 : 46, luz: 6 };
+    if (n > roteiro.length + 1) return { th: 1.5, R: 19, H: 15, F: [0, 0, 0], sx: 0, sy: w / h < 1 ? -0.62 : -0.3, fov: w / h < 1 ? 62 : 46, luz: 6 };
     return posePlaneta(roteiro[n - 2], clamp(giro - (n - 2), 0, 1));
   }
   function camRoteiro(t, giro) {

@@ -17,7 +17,7 @@ export interface Passo {
 export interface Viagem {
   passos: Passo[];
   /** ilustração própria, para projeto sem telas */
-  ilustracao?: 'ranking' | 'cobranca';
+  ilustracao?: 'cobranca';
   frase: string;
   cartoes: { destaque: string; texto: string }[];
 }
@@ -105,20 +105,6 @@ export const VIAGEM: Record<string, Viagem> = {
       { destaque: 'Avisa a falta', texto: 'Se faltar extrato no meio do mês, ele diz quais dias, em vez de errar o total.' },
       { destaque: '31 cálculos', texto: 'A IA só traduz a pergunta. O número sai do código, nunca do modelo.' },
       { destaque: '3.000+', texto: 'verificações automáticas rodando a cada mudança.' },
-    ],
-  },
-  'painel-eficiencia-cartao': {
-    ilustracao: 'ranking',
-    passos: [
-      { titulo: 'Uma planilha por loja, sem padrão', texto: 'Pra ver a rede inteira, alguém teria que abrir uma por uma.' },
-      { titulo: 'O primeiro rascunho premiava volume', texto: 'Quem liberava mais cartão ficava no topo, não quem liberava melhor.' },
-      { titulo: 'Troquei o critério pra eficiência', texto: 'E o ranking virou, antes de eu mostrar pra qualquer pessoa.' },
-    ],
-    frase: 'O ranking aponta quem faz bem, não pressiona por volume.',
-    cartoes: [
-      { destaque: '< 1 semana', texto: 'pra entregar, em par com o Claude Code.' },
-      { destaque: 'Sozinho', texto: 'Atualiza com as planilhas que chegam por e-mail.' },
-      { destaque: 'Na loja', texto: 'Abre na tela ou no celular, sem dado saindo da empresa.' },
     ],
   },
   'remodelamento-contas-a-receber': {
