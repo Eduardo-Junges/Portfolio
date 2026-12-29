@@ -74,7 +74,7 @@ export const VIAGEM: Record<string, Viagem> = {
       {
         titulo: 'Os extratos chegam sozinhos',
         texto: 'Contas, cartões e investimentos lado a lado, e um card para cada painel.',
-        tela: { arquivo: 'an-dashboard', altura: 860, alt: 'Dashboard do Nexus Analytics com contas, cartões, investimentos, alertas e os cards dos painéis' },
+        tela: { arquivo: 'an-dashboard', altura: 870, alt: 'Dashboard do Nexus Analytics com contas, cartões, investimentos, alertas e os cards dos painéis' },
         lupa: { x: 511, y: 75, w: 414, h: 134 },
       },
       {
