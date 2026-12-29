@@ -5,8 +5,8 @@
  * Nasceu em ago/2026 como exigência do Google para o acesso ao Gmail por OAuth.
  * Desde a 1.3.0 o app lê o e-mail por IMAP com senha de app e não usa mais OAuth,
  * então o texto passou a descrever o app inteiro. Cada fato foi conferido no
- * código da versão 1.4.0 (utils/email_caixa.py, utils/segredo.py, utils/auth.py,
- * carteiro/ e rele/). Mudou o app nesses pontos, muda esta página — junto com os termos.
+ * código da versão 1.7.3 (utils/email_caixa.py, utils/segredo.py, utils/auth.py,
+ * utils/mercado.py, a sincronização do Open Finance, carteiro/ e rele/). Mudou o app nesses pontos, muda esta página — junto com os termos.
  */
 import PaginaLegal from '../components/ui/PaginaLegal.astro';
 import { EMAIL } from '../data/redes';
@@ -15,8 +15,8 @@ import { EMAIL } from '../data/redes';
 <PaginaLegal
   titulo="Política de Privacidade"
   subtitulo="Nexus Analytics"
-  descricao="Como o Nexus Analytics trata os dados: tudo no computador de quem usa, com o que sai dele desligado por padrão."
-  atualizado="27 de outubro de 2026"
+  descricao="Como o Nexus Analytics trata os dados: tudo no computador de quem usa, com toda conexão que leva dado pessoal desligada por padrão."
+  atualizado="29 de dezembro de 2026"
   voltarHref="/projetos/nexus-analytics"
   voltarRotulo="Voltar para Nexus Analytics"
   irmaoHref="/termos-nexus-analytics"
@@ -35,18 +35,31 @@ import { EMAIL } from '../data/redes';
       categoria de cada lançamento, e o arquivo original.
     </li>
     <li>
+      <strong>Dados do Open Finance</strong>, se a pessoa ligar a conexão com os bancos: saldos,
+      lançamentos, faturas de cartão e posição dos investimentos.
+    </li>
+    <li>
       <strong>Login:</strong> usuário e senha, guardada só como hash (scrypt), com limite de
       tentativas.
     </li>
     <li>
       <strong>Configurações:</strong> metas, objetivos, regras de categoria e, se ligados, o
-      número de WhatsApp e o acesso ao e-mail.
+      número de WhatsApp, o acesso ao e-mail e as chaves da conexão com os bancos.
     </li>
   </ul>
 
   <h2>O que pode sair do computador</h2>
-  <p>Por padrão, nada. Estes recursos são opcionais e só funcionam se a pessoa ligar:</p>
+  <p>
+    Por padrão, nenhum dado pessoal. Estes recursos são opcionais e só funcionam se a pessoa ligar:
+  </p>
   <ul>
+    <li>
+      <strong>Conexão automática com os bancos (Open Finance):</strong> os extratos chegam por uma
+      empresa intermediária, identificada na tela de conexão. A pessoa cria a própria conta nela,
+      escolhe os bancos e autoriza o acesso; a partir daí, essa empresa trata os dados bancários
+      segundo a política dela. A aplicação baixa os dados direto para o computador, não pede nem
+      recebe a senha do banco, só lê e não movimenta dinheiro. As chaves da conexão ficam cifradas.
+    </li>
     <li>
       <strong>E-mail dos bancos:</strong> a aplicação lê a caixa de e-mail por IMAP, com uma senha
       de app guardada cifrada, e baixa só os PDFs de extrato e fatura de remetentes de banco
@@ -54,8 +67,8 @@ import { EMAIL } from '../data/redes';
     </li>
     <li>
       <strong>WhatsApp:</strong> mensagens e arquivos trocados com o número do Nexus passam pelo
-      WhatsApp. Só o número cadastrado pela pessoa conversa com ele. No número compartilhado (o
-      relé), o conteúdo fica cifrado com a chave de cada pessoa e é apagado assim que chega ao
+      WhatsApp. Só os números cadastrados pela pessoa recebem resposta. O número compartilhado (o
+      relé) está desligado na versão atual; quando ligado, o conteúdo fica cifrado com a chave de cada pessoa e é apagado assim que chega ao
       computador dela, em até 72 horas; quem opera o relé vê, por instantes, o que acabou de chegar
       e as respostas.
     </li>
@@ -64,6 +77,11 @@ import { EMAIL } from '../data/redes';
       envia nenhum dado.
     </li>
   </ul>
+  <p>
+    A única consulta feita sem a pessoa ligar nada é a de indicadores públicos (dólar, euro, Selic,
+    CDI e inflação), que não envia nenhum dado financeiro. Se ela cadastrar uma chave para cotação
+    de ações, a consulta leva só o código dos papéis.
+  </p>
   <p>
     O assistente de IA, quando instalado, roda num modelo local, no próprio computador. Não há
     telemetria, publicidade nem rastreamento.
@@ -79,8 +97,10 @@ import { EMAIL } from '../data/redes';
   <h2>Seus dados, suas decisões</h2>
   <p>
     Como tudo fica no seu computador, ver, corrigir, exportar ou apagar os dados é com você: basta
-    usar as telas da aplicação ou a pasta de dados. Desligar o e-mail ou o WhatsApp interrompe na
-    hora o que sai do computador.
+    usar as telas da aplicação ou a pasta de dados. Desligar a conexão com os bancos, o
+    e-mail ou o WhatsApp interrompe a busca e o envio. No Open Finance, a autorização já dada
+    continua valendo na empresa intermediária: para encerrar de vez, cancele também lá ou no
+    aplicativo do banco.
   </p>
 
   <h2>Mudanças</h2>
