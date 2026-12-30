@@ -57,10 +57,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta name="generator" content={Astro.generator} />
 
     {/* imagem de compartilhamento — URL absoluta é exigência do protocolo OG */}
-    <meta property="og:image" content={new URL('/og.jpg', Astro.site).href} />
+    <meta property="og:image" content={new URL('/og.jpg?v=2', Astro.site).href} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Eduardo Junges — projetos de automação, dados e sistemas" />
+    <meta property="og:image:alt" content="Eduardo Junges — trabalho com crédito, cobrança e contas a receber; quando falta a ferramenta, eu construo" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descricao} />
