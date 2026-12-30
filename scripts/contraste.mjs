@@ -64,6 +64,20 @@ for (const [nome, sel] of [['escuro', ':root']]) {
     if (r < 4.5) falhas++;
     linhas.push(`${r < 4.5 ? 'FALHA' : 'ok   '} chip ${c.padEnd(16)} ${r.toFixed(2)}:1`);
   }
+  // fundo vivo da home (src/lib/fundo.ts): o texto tem de ser lido sobre o ponto
+  // mais claro que o desenho pode ter. As camadas que se sobrepõem de verdade:
+  // grade + número + célula em destaque (planilha) e grade + barra + linha (gráfico).
+  const camada = (k, f) => sobre(t[`fundo-${k}`].rgb, t[`fundo-${k}`].a, f);
+  const pontos = [
+    camada('destaque', camada('numero', camada('grade', bg))),
+    camada('linha', camada('barra', camada('grade', bg))),
+  ];
+  const claro = pontos.reduce((a, b) => (lum(a) > lum(b) ? a : b));
+  for (const k of TEXTOS) {
+    const r = razao(t[k].rgb, claro);
+    if (r < 4.5) falhas++;
+    linhas.push(`${r < 4.5 ? 'FALHA' : 'ok   '} ${k.padEnd(10)} sobre o fundo vivo (ponto mais claro) ${r.toFixed(2)}:1`);
+  }
   console.log(`\n── tema ${nome}`);
   console.log(linhas.join('\n'));
 }

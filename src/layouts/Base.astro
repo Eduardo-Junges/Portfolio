@@ -31,9 +31,11 @@ import Analytics from '@vercel/analytics/astro';
 interface Props {
   titulo?: string;
   descricao?: string;
+  /** só a home: o fundo "planilha vira gráfico" (src/lib/fundo.ts), desenhado sobre a grade parada */
+  fundoVivo?: boolean;
 }
 
-const { titulo = profile.seo.titulo, descricao = profile.seo.descricao } = Astro.props;
+const { titulo = profile.seo.titulo, descricao = profile.seo.descricao, fundoVivo = false } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
@@ -87,6 +89,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
   <body>
     {/* fundo: grade técnica parada, decorativa (nenhuma informação vive nela) */}
     <div id="fundo" class="grade-tec" aria-hidden="true"></div>
+    {fundoVivo && <canvas id="planilha" aria-hidden="true"></canvas>}
 
     <a
       href="#conteudo"

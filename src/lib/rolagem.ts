@@ -7,7 +7,7 @@
  * Ao pausar ou retomar o movimento a altura da página muda inteira: quem estava
  * lendo um projeto volta para o mesmo projeto, não para o mesmo pixel.
  */
-export {};
+import { fundo } from './fundo';
 
 const $ = <T extends HTMLElement>(s: string, em: ParentNode = document) => em.querySelector<T>(s)!;
 const $$ = (s: string, em: ParentNode) => Array.from(em.querySelectorAll<HTMLElement>(s));
@@ -111,10 +111,26 @@ function desenhar(p: (typeof projetos)[number], h: number) {
   p.acende.forEach((el) => el.classList.toggle('aceso', k >= Number(el.dataset.acende)));
 }
 
+/**
+ * Progresso do fundo (src/lib/fundo.ts), de 0 a 1, preso às partes da página e
+ * não aos pixels: a abertura vai de 0 a 0,2 (a planilha vira gráfico), os projetos
+ * de 0,2 a 0,95 (a linha corre) e o contato fecha. Assim a troca acontece sempre
+ * enquanto o nome sai, qualquer que seja a altura da página.
+ */
+function progresso(y: number) {
+  const fim = Math.max(1, raiz.scrollHeight - window.innerHeight);
+  const primeiro = Math.min(projetos[0]?.topo ?? fim, fim);
+  const contato = Math.min(Math.max(topoFinal, primeiro + 1), fim);
+  if (y < primeiro) return 0.2 * trecho(y, 0, primeiro);
+  if (y < contato) return 0.2 + 0.75 * trecho(y, primeiro, contato);
+  return 0.95 + 0.05 * trecho(y, contato, fim + 1);
+}
+
 function atualizar() {
   const y = window.scrollY;
   aqui = y > topoFinal - alt / 2 ? projetos.length : projetos.filter((p) => y > p.topo - alt * 0.3).length - 1;
   atalhos.forEach((a, i) => (i === aqui ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  fundo.progresso(progresso(y));
   if (!imersivo) return;
 
   const some = trecho(y, alt * 0.4, alt * 1.3);

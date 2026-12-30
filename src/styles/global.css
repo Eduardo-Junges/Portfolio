@@ -40,6 +40,14 @@
   --c-accent: 86 147 247;
   --c-accent-soft: 86 147 247 / 0.14;
 
+  /* fundo vivo da home (src/lib/fundo.ts): bem apagado, porque o texto passa por cima.
+     scripts/contraste.mjs mede o texto sobre o ponto mais claro que ele desenha. */
+  --c-fundo-grade: 226 232 240 / 0.03;
+  --c-fundo-numero: 226 232 240 / 0.045;
+  --c-fundo-barra: 86 147 247 / 0.03;
+  --c-fundo-linha: 86 147 247 / 0.1;
+  --c-fundo-destaque: 86 147 247 / 0.055;
+
   /* sinal — âmbar (métricas, números que importam) */
   --c-signal: 245 158 11;
   --c-signal-soft: 245 158 11 / 0.14;

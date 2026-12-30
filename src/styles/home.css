@@ -283,6 +283,25 @@
   color: #fff;
 }
 
+/* fundo vivo: só com movimento ligado; pausado (ou sem JS), fica a grade parada de #fundo */
+#planilha {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: none;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+html:not([data-efeitos='desligado']) #planilha.ativo {
+  display: block;
+}
+
+html:not([data-efeitos='desligado']):has(#planilha.ativo) #fundo {
+  display: none;
+}
+
 /* ---- modo com rolagem ------------------------------------- */
 @media (height >= 28rem) {
   html:is([data-efeitos='completo'], [data-efeitos='reduzido']):has(.home) {
