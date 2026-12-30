@@ -1,5 +1,4 @@
 ---
-import { PLANETA_DO_PROJETO } from '../../data/cena';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PainelNexus from '../../components/islands/PainelNexus';
@@ -16,7 +15,7 @@ const { Content } = await render(projeto);
 const d = projeto.data;
 ---
 
-<Base titulo={`${d.titulo} — Eduardo Junges`} descricao={d.resumo} planeta={PLANETA_DO_PROJETO[projeto.id] ?? 'netuno'}>
+<Base titulo={`${d.titulo} — Eduardo Junges`} descricao={d.resumo}>
   <article class="container-page py-16 sm:py-24">
     <a
       href="/"

@@ -117,7 +117,6 @@
   }
 
   body {
-    background-color: var(--color-bg);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-synthesis-weight: none;
@@ -449,101 +448,27 @@
 }
 
 /* ============================================================
-   FUNDO VIVO — "sistema solar" (public/cena/, motor do Nexus Analytics)
-   A cena fica ATRÁS de tudo; o conteúdo segue no fluxo normal. Enquanto ela
-   não liga (ou sem WebGL), vale o fundo liso de sempre. O véu usa a cor do
-   próprio tema, então funciona no escuro (espaço) e no claro (atlas no papel).
+   FUNDO — grade técnica parada, atrás de tudo (div#fundo em Base.astro)
+   A cor fica só no <html>: se o <body> tivesse fundo próprio, ele pintaria
+   por cima da grade (z-index negativo fica abaixo do fundo do body).
    ============================================================ */
 html {
   background-color: var(--color-bg);
 }
 
-#nx-cena,
-#nx-cena-veu {
+#fundo {
   position: fixed;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 900ms ease;
 }
 
-#nx-cena {
-  z-index: -2;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* Véu: forte por trás da COLUNA DE TEXTO e leve depois dela, onde a cena aparece.
-   A saída é longa e em curva (vários pontos), para não marcar uma faixa na tela.
-   --fim-texto = borda direita da coluna de leitura (container de 72rem com 2,5rem
-   de respiro + coluna de 42rem + folga). Medido por pixel: todo texto passa 4,5:1
-   no pior ponto da cena (Sol e planetas atrás). A cor do planeta sobe do pé da tela. */
-#nx-cena-veu {
-  --fim-texto: max(calc(50% + 9rem), 47rem);
-  z-index: -1;
-  background:
-    radial-gradient(45% 40% at 90% 112%, color-mix(in srgb, var(--pc, #f5b041) 14%, transparent) 0%, transparent 70%),
-    linear-gradient(
-      90deg,
-      rgb(var(--c-bg) / 0.9) 0,
-      rgb(var(--c-bg) / 0.9) calc(var(--fim-texto) - 4rem),
-      rgb(var(--c-bg) / 0.78) var(--fim-texto),
-      rgb(var(--c-bg) / 0.5) calc(var(--fim-texto) + 7rem),
-      rgb(var(--c-bg) / 0.28) calc(var(--fim-texto) + 15rem),
-      rgb(var(--c-bg) / 0.14) calc(var(--fim-texto) + 24rem),
-      rgb(var(--c-bg) / 0.07) calc(var(--fim-texto) + 34rem),
-      rgb(var(--c-bg) / 0.04) calc(var(--fim-texto) + 44rem)
-    );
-}
-
-html[data-cena-viva] #nx-cena,
-html[data-cena-viva] #nx-cena-veu {
-  opacity: 1;
-}
-
-
-html[data-cena-viva] body {
-  background: transparent;
-}
-
-html.nx-cena-sem-gl #nx-cena,
-html.nx-cena-sem-gl #nx-cena-veu {
-  display: none;
-}
-
-/* Legibilidade: com a cena, os cartões ganham piso quase opaco (sem desfoque —
-   blur sobre um canvas que anima é recalculado a cada quadro). */
-html[data-cena-viva] .card {
+/* os botões fixos do topo passam por cima do conteúdo: piso para não sumirem */
+body > header button {
   background: rgb(var(--c-bg-raised) / 0.9);
-}
-
-html[data-cena-viva] .card:hover {
-  background: rgb(var(--c-bg-raised) / 0.95);
-}
-
-/* botões de contato: mesmo piso (o texto deles é pequeno) */
-html[data-cena-viva] .btn-rede {
-  background: rgb(var(--c-bg-raised) / 0.9);
-}
-
-/* os botões fixos do topo passam por cima da cena (no claro, sobre o espaço escuro): piso para não sumirem */
-html[data-cena-viva] body > header button {
-  background: rgb(var(--c-bg-raised) / 0.9);
-}
-
-/* Celular: o texto ocupa a largura toda — véu por igual, sem o brilho do planeta. */
-@media (width < 48rem) {
-  #nx-cena-veu {
-    background: rgb(var(--c-bg) / 0.9);
-  }
-
 }
 
 /* ============================================================
    DADOS COM VIDA — versão discreta do Nexus & PJ (app/static/css/vida.css)
    Níveis em <html data-efeitos>: completo = brilho da borda + entrada ao rolar;
-   reduzido = nada disso (a cena segue, com menos quadros); desligado = nada se
+   reduzido = nada disso (celular e toque); desligado = movimento pausado, nada se
    mexe. Só opacity e transform; nada que mude o layout.
    ============================================================ */
 

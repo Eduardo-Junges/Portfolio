@@ -1,5 +1,4 @@
 ---
-import { PLANETA_LEGAL } from '../../data/cena';
 /**
  * Casca das páginas legais (privacidade e termos).
  *
@@ -25,7 +24,7 @@ const { titulo, subtitulo, descricao, atualizado, voltarHref, voltarRotulo, irma
   Astro.props;
 ---
 
-<Base titulo={`${titulo} — ${subtitulo}`} descricao={descricao} planeta={PLANETA_LEGAL}>
+<Base titulo={`${titulo} — ${subtitulo}`} descricao={descricao}>
   <article class="container-page py-16 sm:py-24">
     <a href={voltarHref} class="label-tec inline-flex items-center gap-1.5 transition-colors hover:text-ink">
       <span aria-hidden="true">←</span> {voltarRotulo}

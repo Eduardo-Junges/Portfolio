@@ -6,7 +6,6 @@ import ProjetoCena from '../components/ui/ProjetoCena.astro';
 import { VIAGEM } from '../data/viagem';
 import { pedirTeste } from '../data/redes';
 import { profile } from '../data/profile';
-import { PLANETA_DO_PROJETO } from '../data/cena';
 import '../styles/home.css';
 
 // Todos os projetos aparecem, inteiros. Os de conta própria vêm primeiro: são os
@@ -18,15 +17,14 @@ const projetos = (['proprio', 'empresa'] as const).flatMap((contexto) =>
     .filter((p) => p.data.contexto === contexto)
     .sort((a, b) => b.data.inicio.valueOf() - a.data.inicio.valueOf()),
 );
-const roteiro = projetos.map((p) => PLANETA_DO_PROJETO[p.id] ?? 'netuno');
 ---
 
-<Base roteiro={roteiro}>
+<Base>
   <div class="home">
     <nav class="atalhos" aria-label="Projetos e contato">
       {projetos.map((p) => (
         <a href={`#p-${p.id}`} aria-label={VIAGEM[p.id]?.atalho ?? p.data.titulo}>
-          <i style={`--cor: var(--astro-${PLANETA_DO_PROJETO[p.id] ?? 'netuno'}, #7aa2f7)`}></i>
+          <i></i>
           <span>{VIAGEM[p.id]?.atalho ?? p.data.titulo}</span>
         </a>
       ))}

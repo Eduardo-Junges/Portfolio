@@ -1,7 +1,7 @@
 /* ============================================================
    HOME — a viagem pela rolagem (src/lib/rolagem.ts)
-   Primeiro o modo parado (sem JS, sem WebGL, efeitos desligados, tela muito
-   baixa): tudo empilhado e legível. O modo imersivo só acrescenta.
+   Primeiro o modo parado (sem JS, movimento pausado, tela muito baixa): tudo
+   empilhado e legível. O modo com rolagem só acrescenta.
    ============================================================ */
 .home .abertura,
 .home .projeto .palco {
@@ -200,11 +200,8 @@
   color: #060a14;
 }
 
-/* atalho para quem tem pressa: um ponto por planeta e o contato, sempre à vista */
+/* atalho para quem tem pressa: um ponto por projeto e o contato, sempre à vista */
 .home .atalhos {
-  --astro-mercurio: #b3a898;
-  --astro-venus: #e8b765;
-  --astro-terra: #5b9be8;
   position: fixed;
   top: 1rem;
   left: 1rem;
@@ -238,7 +235,7 @@
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 50%;
-  background: var(--cor);
+  background: var(--color-accent);
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
@@ -257,7 +254,7 @@
     display: none;
   }
 
-  /* contatos numa linha só, para o nome não subir até o Sol */
+  /* contatos numa linha só, para o rodapé caber numa tela */
   .home .final ul {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -286,20 +283,9 @@
   color: #fff;
 }
 
-/* cena parada atrás do texto: apagada por igual, sem véu */
-html:has(.home)[data-cena-viva] #nx-cena {
-  opacity: 0.3;
-}
-
-/* ---- modo imersivo ---------------------------------------- */
+/* ---- modo com rolagem ------------------------------------- */
 @media (height >= 28rem) {
-  html:is([data-efeitos='completo'], [data-efeitos='reduzido']):not(.nx-cena-sem-gl):has(.home) {
-    background: #000;
-
-    &[data-cena-viva] #nx-cena {
-      opacity: 1;
-    }
-
+  html:is([data-efeitos='completo'], [data-efeitos='reduzido']):has(.home) {
     & .home .palco {
       position: sticky;
       top: 0;
@@ -309,9 +295,9 @@ html:has(.home)[data-cena-viva] #nx-cena {
       overflow: clip;
     }
 
-    /* abertura */
+    /* abertura: o nome já está na tela ao abrir e some enquanto o primeiro projeto sobe */
     & .home .abertura {
-      height: 400svh;
+      height: 150svh;
       max-width: none;
       padding: 0;
     }
@@ -322,11 +308,10 @@ html:has(.home)[data-cena-viva] #nx-cena {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      padding: clamp(3.5rem, 9svh, 6rem) 1.5rem clamp(2rem, 6svh, 4rem);
+      justify-content: center;
+      gap: clamp(1.5rem, 5svh, 3rem);
+      padding: 4.5rem 1.5rem 5rem;
       text-align: center;
-      text-shadow: 0 0 1.5rem rgb(0 0 0 / 0.9), 0 0 0.35rem rgb(0 0 0 / 0.8);
-      opacity: 0;
     }
 
     & .home .nome-pe {
