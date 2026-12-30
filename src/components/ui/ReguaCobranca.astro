@@ -11,11 +11,12 @@
  * acima e abaixo do eixo, como no original. Estático, sem JavaScript.
  */
 const FASES = [
+  // a cor sobe de grau com a fase: cinza → azul claro → azul → risco só no jurídico
   { nome: 'Preventiva', cor: 'var(--color-ink-mute)', etapas: 4 },
-  { nome: 'Negativação', cor: 'var(--color-signal)', etapas: 1 },
-  { nome: 'Renegociação', cor: 'var(--color-accent)', etapas: 2 },
-  { nome: 'Protesto', cor: 'var(--color-signal)', etapas: 1 },
-  { nome: 'Jurídico', cor: 'rgb(var(--c-cat-processos))', etapas: 1 },
+  { nome: 'Negativação', cor: 'var(--color-accent-claro)', etapas: 1 },
+  { nome: 'Renegociação', cor: 'var(--color-accent-claro)', etapas: 2 },
+  { nome: 'Protesto', cor: 'var(--color-accent)', etapas: 1 },
+  { nome: 'Jurídico', cor: 'var(--color-risco)', etapas: 1 },
 ];
 
 const ETAPAS = [
@@ -184,7 +185,7 @@ const ETAPAS = [
     font-family: var(--font-mono);
     font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
-    color: var(--color-signal);
+    color: var(--color-accent);
   }
 
   .acao {

@@ -58,22 +58,22 @@ const ETAPAS = [
     display: grid;
     place-items: center;
     border-radius: 6px;
-    background: color-mix(in srgb, rgb(var(--c-cat-processos)) calc(18% + var(--i) * 14%), rgb(var(--c-bg-raised)));
+    background: color-mix(in srgb, rgb(var(--c-risco)) calc(18% + var(--i) * 14%), rgb(var(--c-bg-raised)));
     font-size: clamp(0.85rem, 1.2vw, 1.125rem);
     font-weight: 600;
     color: #fff;
   }
-  .pilha span:first-child { flex: 2; background: rgb(var(--c-cat-dados) / 0.35); }
+  .pilha span:first-child { flex: 2; background: rgb(var(--c-accent) / 0.35); }
   .custo p { font-size: clamp(0.85rem, 1.1vw, 1.0625rem); color: rgb(252 165 165); }
 
   .etapas ol { display: grid; gap: 0.75rem; margin: 0; padding: 1.5rem; list-style: none; }
   .etapas li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; }
-  .etapas strong { color: var(--color-signal); }
+  .etapas strong { color: var(--color-accent); }
   .etapas em { font-style: normal; color: var(--color-ink-mute); }
 
   .risco { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; padding: 6%; }
   .risco div { border: 1px dashed rgb(var(--c-rule-3)); border-radius: 12px; padding: 1rem; text-align: center; }
-  .risco div:nth-child(2) { border-style: solid; border-color: var(--cat-color); }
+  .risco div:nth-child(2) { border-style: solid; border-color: var(--color-accent); }
   .risco b { font-size: clamp(0.9rem, 1.4vw, 1.25rem); color: var(--color-ink); }
   .risco span {
     position: absolute;
@@ -82,14 +82,14 @@ const ETAPAS = [
     width: 33%;
     padding: 0.7em 0;
     border-radius: 8px;
-    background: rgb(var(--c-cat-processos) / 0.85);
+    background: rgb(var(--c-risco) / 0.85);
     text-align: center;
     font-size: clamp(0.7rem, 1.1vw, 1rem);
     font-weight: 600;
     color: #14060a;
     transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.6s;
   }
-  .risco span { transform: translateX(143%); background: var(--cat-color); }
+  .risco span { transform: translateX(143%); background: var(--color-accent); }
 
   /* modo imersivo: um ato por vez, na mesma moldura */
   :global(.viva) .ato {
@@ -100,7 +100,7 @@ const ETAPAS = [
   }
   :global(.viva) .custo [data-acende] { transition: opacity 0.35s, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
   :global(.viva) .custo [data-acende]:not(.aceso) { opacity: 0; transform: translateY(-2.5rem); }
-  :global(.viva) .risco span:not(.aceso) { transform: none; background: rgb(var(--c-cat-processos) / 0.85); }
+  :global(.viva) .risco span:not(.aceso) { transform: none; background: rgb(var(--c-risco) / 0.85); }
 
   :global(.viva) .etapas ol {
     grid-template-columns: repeat(9, 1fr);
@@ -116,7 +116,7 @@ const ETAPAS = [
     background: rgb(var(--c-surface-3));
     transition: background-color 0.3s;
   }
-  :global(.viva) .etapas li.aceso { background: var(--color-signal); }
+  :global(.viva) .etapas li.aceso { background: var(--color-accent); }
   /* os textos das nove etapas ficam no mesmo lugar; só a última acesa aparece */
   :global(.viva) .etapas li > * {
     position: absolute;

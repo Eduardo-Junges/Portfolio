@@ -47,7 +47,7 @@ const reducao = reducaoPercentual(minutosAntes, minutosDepois);
         <span class="h-2 w-px shrink-0 bg-rule-3"></span>
         <span class="h-px flex-1 bg-rule-3"></span>
         <span
-          class="mx-2 shrink-0 font-mono text-sm font-semibold whitespace-nowrap text-signal sm:text-base"
+          class="mx-2 shrink-0 font-mono text-sm font-semibold whitespace-nowrap text-accent sm:text-base"
         >
           −{reducao}%
         </span>
@@ -57,9 +57,9 @@ const reducao = reducaoPercentual(minutosAntes, minutosDepois);
     </div>
 
     {/* extremo direito — valor posterior */}
-    <div class="flex flex-col items-end justify-center border-r-2 border-signal pr-3 sm:pr-4">
-      <span class="label-tec text-signal/80">{rotuloDepois}</span>
-      <span class="font-mono text-2xl leading-none font-semibold text-signal sm:text-3xl">
+    <div class="flex flex-col items-end justify-center border-r-2 border-accent pr-3 sm:pr-4">
+      <span class="label-tec text-accent/80">{rotuloDepois}</span>
+      <span class="font-mono text-2xl leading-none font-semibold text-accent sm:text-3xl">
         {depois}
       </span>
     </div>

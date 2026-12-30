@@ -39,7 +39,7 @@ export const redes: readonly Rede[] = [
     rotulo: 'E-mail',
     identificador: EMAIL,
     href: `mailto:${EMAIL}`,
-    cor: 'var(--c-signal)', // âmbar: a mesma cor das métricas. É a porta principal.
+    cor: 'var(--c-accent)', // o azul do site, como todo o resto: uma cor só.
     externo: false,
   },
   {

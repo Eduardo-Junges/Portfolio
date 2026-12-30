@@ -26,7 +26,7 @@ const v: Viagem = VIAGEM[p.id] ?? {
 const comVisor = v.passos.length > 0;
 ---
 
-<section class:list={['projeto', !comVisor && 'sem-visor']} aria-labelledby={`p-${p.id}`} style={`--cat-color: rgb(var(--c-cat-${d.categoria}))`}>
+<section class:list={['projeto', !comVisor && 'sem-visor']} aria-labelledby={`p-${p.id}`}>
   <div class="palco">
     <div class="pista">
       <div class="cena">

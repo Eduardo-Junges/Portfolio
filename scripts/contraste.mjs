@@ -34,8 +34,8 @@ const sobre = (c, a, fundo) => c.map((v, i) => v * a + fundo[i] * (1 - a));
 /** color-mix(in srgb, a p%, b) */
 const mistura = (a, p, b) => a.map((v, i) => v * p + b[i] * (1 - p));
 
-const TEXTOS = ['ink', 'ink-dim', 'ink-mute', 'ink-faint', 'accent', 'signal'];
-const CATS = ['automacao', 'ia', 'dados', 'financas', 'processos', 'sistemas', 'desenvolvimento', 'produto'];
+// accent-claro e risco também viram texto: nomes das fases na régua de cobrança
+const TEXTOS = ['ink', 'ink-dim', 'ink-mute', 'ink-faint', 'accent', 'accent-claro', 'risco'];
 
 let falhas = 0;
 for (const [nome, sel] of [['escuro', ':root']]) {
@@ -55,14 +55,12 @@ for (const [nome, sel] of [['escuro', ':root']]) {
       linhas.push(`${r < 4.5 ? 'FALHA' : 'ok   '} ${k.padEnd(10)} sobre ${fn.padEnd(17)} ${r.toFixed(2)}:1`);
     }
   }
-  // chip de categoria: texto = 78% da cor + tinta; fundo = 11% da cor sobre a página
-  for (const c of CATS) {
-    const cor = t[`cat-${c}`].rgb;
-    const texto = mistura(cor, 0.78, t.ink.rgb);
-    const fundo = sobre(cor, 0.11, bg);
-    const r = razao(texto, fundo);
+  // chip de categoria (sempre azul): texto = 78% do azul + tinta; fundo = 11% do azul sobre a página
+  {
+    const cor = t.accent.rgb;
+    const r = razao(mistura(cor, 0.78, t.ink.rgb), sobre(cor, 0.11, bg));
     if (r < 4.5) falhas++;
-    linhas.push(`${r < 4.5 ? 'FALHA' : 'ok   '} chip ${c.padEnd(16)} ${r.toFixed(2)}:1`);
+    linhas.push(`${r < 4.5 ? 'FALHA' : 'ok   '} chip (azul)           ${r.toFixed(2)}:1`);
   }
   // fundo vivo da home (src/lib/fundo.ts): o texto tem de ser lido sobre o ponto
   // mais claro que o desenho pode ter. As camadas que se sobrepõem de verdade:

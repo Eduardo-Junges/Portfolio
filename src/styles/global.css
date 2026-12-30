@@ -48,19 +48,12 @@
   --c-fundo-linha: 86 147 247 / 0.1;
   --c-fundo-destaque: 86 147 247 / 0.055;
 
-  /* sinal — âmbar (métricas, números que importam) */
-  --c-signal: 245 158 11;
-  --c-signal-soft: 245 158 11 / 0.14;
+  /* uma cor só no site: o azul acima e cinzas. O claro é o mesmo azul mais leve,
+     para os degraus da régua de cobrança (cinza → azul claro → azul → risco). */
+  --c-accent-claro: 145 185 250;
 
-  /* cores por categoria de projeto — as cores de dado do Nexus */
-  --c-cat-automacao: 245 158 11;
-  --c-cat-ia: 167 139 250;
-  --c-cat-dados: 96 165 250;
-  --c-cat-financas: 16 185 129;
-  --c-cat-processos: 242 99 99;
-  --c-cat-sistemas: 34 197 224;
-  --c-cat-desenvolvimento: 45 212 191;
-  --c-cat-produto: 234 179 8;
+  /* risco — vermelho SÓ para perda ou risco nas ilustrações de cobrança */
+  --c-risco: 242 99 99;
 
   /* sombra dos cartões (do design system do Nexus & PJ) */
   --sombra-card: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 14px 36px -20px rgb(0 0 0 / 0.55);
@@ -93,8 +86,8 @@
   --color-accent: rgb(var(--c-accent));
   --color-accent-soft: rgb(var(--c-accent-soft));
 
-  --color-signal: rgb(var(--c-signal));
-  --color-signal-soft: rgb(var(--c-signal-soft));
+  --color-accent-claro: rgb(var(--c-accent-claro));
+  --color-risco: rgb(var(--c-risco));
 
   /* tipografia */
   --font-display: 'Instrument Serif', ui-serif, Georgia, serif;
@@ -140,7 +133,7 @@
   }
 
   ::selection {
-    background: var(--color-signal-soft);
+    background: var(--color-accent-soft);
     color: var(--color-ink);
   }
 
@@ -198,31 +191,31 @@
   }
 }
 
-/* card que reage com a cor da própria categoria (--cat-color) */
+/* card que acende em azul sob o cursor */
 @utility card-cat {
   &:hover {
-    border-color: color-mix(in srgb, var(--cat-color) 50%, transparent);
+    border-color: color-mix(in srgb, var(--color-accent) 50%, transparent);
     box-shadow:
       inset 0 1px 0 0 rgb(255 255 255 / 0.06),
-      0 0 0 1px color-mix(in srgb, var(--cat-color) 14%, transparent),
-      0 18px 40px -24px color-mix(in srgb, var(--cat-color) 55%, transparent);
+      0 0 0 1px color-mix(in srgb, var(--color-accent) 14%, transparent),
+      0 18px 40px -24px color-mix(in srgb, var(--color-accent) 55%, transparent);
   }
 }
 
-/* chip de categoria — consome --cat-color definido inline */
+/* chip de categoria — sempre no azul do site */
 @utility chip {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  border: 1px solid color-mix(in srgb, var(--cat-color) 32%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 32%, transparent);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--cat-color) 11%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 11%, transparent);
   padding: 0.2rem 0.6rem 0.2rem 0.5rem;
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--cat-color) 78%, var(--color-ink));
+  color: color-mix(in srgb, var(--color-accent) 78%, var(--color-ink));
   white-space: nowrap;
 }
 
@@ -230,8 +223,8 @@
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: var(--cat-color);
-  box-shadow: 0 0 8px 0 color-mix(in srgb, var(--cat-color) 70%, transparent);
+  background: var(--color-accent);
+  box-shadow: 0 0 8px 0 color-mix(in srgb, var(--color-accent) 70%, transparent);
 }
 
 /* ---- botões ------------------------------------------------ */
@@ -253,12 +246,12 @@
 }
 
 @utility btn-primario {
-  background: var(--color-signal);
+  background: var(--color-accent);
   color: rgb(var(--c-bg));
-  box-shadow: 0 0 24px -6px rgb(var(--c-signal) / 0.5);
+  box-shadow: 0 0 24px -6px rgb(var(--c-accent) / 0.5);
 
   &:hover {
-    box-shadow: 0 0 32px -4px rgb(var(--c-signal) / 0.7);
+    box-shadow: 0 0 32px -4px rgb(var(--c-accent) / 0.7);
   }
 }
 
@@ -334,14 +327,14 @@
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: var(--color-signal);
+  background: var(--color-accent);
 
   &::after {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: 999px;
-    background: var(--color-signal);
+    background: var(--color-accent);
     animation: pulsar 2.4s var(--ease-out-expo) infinite;
   }
 }
@@ -422,7 +415,7 @@
   /* citação = a régua de medida virada na vertical */
   & blockquote {
     margin-block: 2em;
-    border-left: 2px solid var(--color-signal);
+    border-left: 2px solid var(--color-accent);
     padding-left: 1.25rem;
     color: var(--color-ink);
     font-style: normal;
@@ -492,7 +485,7 @@ body > header button {
     opacity: 0;
     background: radial-gradient(
       200px circle at var(--mx, 50%) var(--my, 50%),
-      color-mix(in srgb, var(--cat-color, var(--color-accent)) 75%, transparent),
+      color-mix(in srgb, var(--color-accent) 75%, transparent),
       transparent 72%
     );
     mask:

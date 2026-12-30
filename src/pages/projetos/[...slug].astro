@@ -24,7 +24,7 @@ const d = projeto.data;
       <span aria-hidden="true">←</span> Voltar
     </a>
 
-    <header class="mt-8 border-b border-rule pb-12" style={`--cat-color: rgb(var(--c-cat-${d.categoria}))`}>
+    <header class="mt-8 border-b border-rule pb-12">
       <div class="flex flex-wrap items-center gap-2">
         <span class="chip">
           <span class="chip-dot" aria-hidden="true"></span>
@@ -51,7 +51,7 @@ const d = projeto.data;
 
       {/* papel — declarado, nunca omitido */}
       <div class="card mt-10 max-w-2xl p-6 hover:transform-none">
-        <p class="label-tec text-signal">Meu papel · {rotuloAutoria[d.autoria]}</p>
+        <p class="label-tec text-accent">Meu papel · {rotuloAutoria[d.autoria]}</p>
         <p class="mt-2.5 leading-relaxed text-ink-dim">{d.autoriaDetalhe}</p>
       </div>
 
@@ -60,7 +60,7 @@ const d = projeto.data;
           <dl class="mt-8 grid max-w-2xl grid-cols-3 gap-4">
             {d.metricas.map((m) => (
               <div class="card p-5 hover:transform-none">
-                <dd class="font-mono text-4xl leading-none font-semibold text-signal">{m.valor}</dd>
+                <dd class="font-mono text-4xl leading-none font-semibold text-accent">{m.valor}</dd>
                 <dt class="label-tec mt-2.5 leading-tight">{m.rotulo}</dt>
               </div>
             ))}

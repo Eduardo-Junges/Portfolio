@@ -127,7 +127,7 @@
   gap: 0.6rem;
   padding: 1.5rem;
   border: 1px solid var(--color-rule-2);
-  border-top: 2px solid var(--cat-color);
+  border-top: 2px solid var(--color-accent);
   border-radius: var(--radius-lg);
   background: rgb(var(--c-bg-raised) / 0.92);
   box-shadow: var(--sombra-card);
@@ -139,7 +139,7 @@
   font-size: clamp(1.4rem, 2.3vw, 2.1rem);
   line-height: 1.1;
   letter-spacing: -0.02em;
-  color: var(--cat-color);
+  color: var(--color-accent);
 }
 
 .home .pe {
