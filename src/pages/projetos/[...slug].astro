@@ -73,7 +73,7 @@ const d = projeto.data;
           <div class="mt-10 max-w-2xl">
             <p class="label-tec text-ink-faint">Experimente com dados fictícios</p>
             {projeto.id === 'nexus-analytics' ? (
-              <PainelNexus client:load className="mt-3" />
+              <PainelNexus client:visible className="mt-3" />
             ) : (
               <MockupNexusPJ class="mt-3" />
             )}

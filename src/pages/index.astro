@@ -8,14 +8,13 @@ import { pedirTeste } from '../data/redes';
 import { profile } from '../data/profile';
 import '../styles/home.css';
 
-// Todos os projetos aparecem, inteiros. Os de conta própria vêm primeiro: são os
-// que existem por escolha, não por atribuição. Dentro de cada grupo, o mais
-// recente na frente.
-const todos = await getCollection('projetos');
-const projetos = (['proprio', 'empresa'] as const).flatMap((contexto) =>
-  todos
-    .filter((p) => p.data.contexto === contexto)
-    .sort((a, b) => b.data.inicio.valueOf() - a.data.inicio.valueOf()),
+// Ordem fixa, decidida pelo Eduardo (plano do redesenho, 30/12/2026): o Nexus
+// Analytics é o destaque e vem primeiro. Projeto novo que não estiver na lista
+// entra depois, o mais recente na frente.
+const ORDEM = ['nexus-analytics', 'nexus-pj', 'remodelamento-contas-a-receber'];
+const lugar = (id: string) => (ORDEM.includes(id) ? ORDEM.indexOf(id) : ORDEM.length);
+const projetos = (await getCollection('projetos')).sort(
+  (a, b) => lugar(a.id) - lugar(b.id) || b.data.inicio.valueOf() - a.data.inicio.valueOf(),
 );
 ---
 

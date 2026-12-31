@@ -7,7 +7,6 @@
 import type { CollectionEntry } from 'astro:content';
 import IlustracaoCobranca from './IlustracaoCobranca.astro';
 import { VIAGEM, type Viagem } from '../../data/viagem';
-import { pedirTeste } from '../../data/redes';
 import { rotuloAutoria, rotuloCategoria, rotuloGrupoContexto } from '../../lib/formato';
 
 interface Props {
@@ -61,7 +60,8 @@ const comVisor = v.passos.length > 0;
                 class="lupa"
                 aria-hidden="true"
                 data-passo={i}
-                style={`--x:${l.x};--y:${l.y};--w:${l.w};--h:${l.h};background-image:url(/telas/${t.arquivo}.webp)`}
+                data-fundo={`/telas/${t.arquivo}.webp`}
+                style={`--x:${l.x};--y:${l.y};--w:${l.w};--h:${l.h}`}
               />
             ))}
             {!v.ilustracao && <p class="aviso">Telas reais do sistema, com dados fictícios</p>}
@@ -85,7 +85,6 @@ const comVisor = v.passos.length > 0;
           <p class="label-tec">{rotuloAutoria[d.autoria]} · {d.ferramentas.slice(0, 4).join(' · ')}</p>
           <div class="acoes">
             <a href={`/projetos/${p.id}`}>{v.ilustracao || !comVisor ? 'Ler o caso completo →' : 'Mexer na demonstração →'}</a>
-            {v.testar && <a class="testar" href={pedirTeste(d.titulo)}>Quero testar</a>}
           </div>
         </div>
       </div>

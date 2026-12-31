@@ -47,6 +47,7 @@ const projetos = $$('.projeto', document).map((el, n) => {
     legendas,
     telas: $$('.tela', el),
     lupas: $$('.lupa', el),
+    carregou: false,
     acende: $$('[data-acende]', el),
     passos,
     surge: n ? SURGE[0] : SURGE_PRIMEIRO,
@@ -150,7 +151,15 @@ function atualizar() {
   convite.style.opacity = String(1 - trecho(y, 0, alt * 0.25));
   convite.style.animationName = y > 4 ? 'none' : '';
 
-  projetos.forEach((p) => desenhar(p, (y - p.topo) / alt));
+  projetos.forEach((p) => {
+    // a ampliação carrega a foto pelo CSS, que o "lazy" das imagens não alcança:
+    // só liga quando o projeto está a menos de duas telas
+    if (!p.carregou && y > p.topo - alt * 2) {
+      p.carregou = true;
+      p.lupas.forEach((l) => (l.style.backgroundImage = `url(${l.dataset.fundo})`));
+    }
+    desenhar(p, (y - p.topo) / alt);
+  });
 }
 
 /** depois de pausar ou retomar: volta ao projeto (ou ao contato) em que a pessoa estava */

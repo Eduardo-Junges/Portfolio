@@ -19,8 +19,6 @@ export interface Viagem {
   atalho: string;
   /** para quem é: a primeira coisa que se lê do projeto */
   publico: string;
-  /** produto que dá para pedir para testar */
-  testar?: boolean;
   passos: Passo[];
   /** ilustração própria, para projeto sem telas */
   ilustracao?: 'cobranca';
@@ -32,7 +30,6 @@ export const VIAGEM: Record<string, Viagem> = {
   'nexus-pj': {
     atalho: 'Nexus & PJ',
     publico: 'Para empresas',
-    testar: true,
     passos: [
       {
         titulo: 'Quanto tem de verdade agora',
@@ -69,7 +66,6 @@ export const VIAGEM: Record<string, Viagem> = {
   'nexus-analytics': {
     atalho: 'Nexus Analytics',
     publico: 'Para você',
-    testar: true,
     passos: [
       {
         titulo: 'Os extratos chegam sozinhos',
