@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import BotoesRede from '../components/ui/BotoesRede.astro';
 import ProjetoCena from '../components/ui/ProjetoCena.astro';
-import { VIAGEM } from '../data/viagem';
+import Foto from '../components/ui/Foto.astro';
 import { pedirTeste } from '../data/redes';
 import { profile } from '../data/profile';
 import '../styles/home.css';
@@ -21,36 +21,31 @@ const projetos = (['proprio', 'empresa'] as const).flatMap((contexto) =>
 
 <Base fundoVivo>
   <div class="home">
-    <nav class="atalhos" aria-label="Projetos e contato">
-      {projetos.map((p) => (
-        <a href={`#p-${p.id}`} aria-label={VIAGEM[p.id]?.atalho ?? p.data.titulo}>
-          <i></i>
-          <span>{VIAGEM[p.id]?.atalho ?? p.data.titulo}</span>
-        </a>
-      ))}
-      <a class="contato" href="#contato">Contato</a>
-    </nav>
-
     <header class="abertura">
       <div class="palco">
         <svg class="convite" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 9l7 7 7-7"></path>
         </svg>
         <div class="nome">
-          <h1 class="font-display">{profile.nomeCurto}</h1>
+          <div class="nome-topo">
+            <Foto />
+            <h1 class="font-display">{profile.nomeCurto}</h1>
+          </div>
           <div class="nome-pe">
             <p class="promessa">{profile.frase}</p>
-            <p>{profile.linha}</p>
+            <p>{profile.visao}</p>
             <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
+              <a href="/sobre" class="historia">Conheça minha história <span aria-hidden="true">→</span></a>
               <BotoesRede />
-              <a href="/sobre" class="btn-rede label-tec h-9 px-3 text-ink-dim hover:text-ink sm:h-10">Sobre</a>
             </div>
           </div>
         </div>
       </div>
     </header>
 
-    {projetos.map((p) => <ProjetoCena projeto={p} />)}
+    <div id="projetos">
+      {projetos.map((p) => <ProjetoCena projeto={p} />)}
+    </div>
 
     <footer id="contato" class="final">
       <div class="container-page">

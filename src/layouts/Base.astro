@@ -16,6 +16,7 @@ import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal
 import serifLatin from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
 import { profile } from '../data/profile';
 import MenuEfeitos from '../components/ui/MenuEfeitos.astro';
+import Menu from '../components/ui/Menu.astro';
 
 /*
  * Analytics sem cookie e sem identificador de visitante: conta pageview e
@@ -98,7 +99,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       Pular para o conteúdo
     </a>
 
-    <header class="fixed top-0 right-0 z-40 flex items-start gap-2 p-4 sm:p-6">
+    {/* o cabeçalho ocupa a largura toda, mas só o menu e o botão recebem clique */}
+    <header class="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-start justify-between gap-2 p-3 sm:p-6 [&>*]:pointer-events-auto">
+      <Menu />
       <MenuEfeitos />
     </header>
 

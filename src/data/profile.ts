@@ -24,22 +24,16 @@ export const profile = {
   nomeCurto: 'Eduardo Junges',
 
   /**
-   * A abertura da home. Não é cargo — é o que a lista abaixo contém e de onde
-   * ela vem.
+   * A abertura da home, com o texto aprovado pelo Eduardo em 30/12/2026
+   * (plano do redesenho): primeiro o que ele faz, depois como ele enxerga.
+   * Fala da pessoa antes dos projetos.
    *
    * Cuidado deliberado com a IA: ela é ferramenta em parte dos projetos, não em
    * todos. O contas a receber não tem uma linha de código, e a frase não pode
    * sugerir o contrário.
-   *
-   * Os setores no lugar do porte: "empresas de grande porte" é a única
-   * afirmação da home que alguém poderia querer confrontar, e — com tudo
-   * anonimizado — não há como responder nomeando. Indústria e varejo dizem o
-   * mesmo tamanho de experiência e batem com o LinkedIn.
    */
-  frase: 'Eu enxergo o sistema inteiro: do extrato no banco à cobrança na loja.',
-  linha:
-    'Construo sistemas financeiros para empresas e para a vida de quem usa. Por trás deles, mais ' +
-    'de cinco anos em finanças e sistemas, entre indústria e varejo.',
+  frase: 'Trabalho com crédito, cobrança e contas a receber. Quando falta a ferramenta, eu construo.',
+  visao: 'Eu enxergo o sistema inteiro: do extrato no banco à cobrança na loja.',
 
   /*
    * Não existe `local` aqui, e é decisão consciente. A cidade, combinada com o

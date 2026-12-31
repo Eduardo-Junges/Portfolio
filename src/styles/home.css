@@ -200,58 +200,37 @@
   color: #060a14;
 }
 
-/* atalho para quem tem pressa: um ponto por projeto e o contato, sempre à vista */
-.home .atalhos {
-  position: fixed;
-  top: 1rem;
-  left: 1rem;
-  z-index: 30;
+/* abertura: a foto (se houver) ao lado do nome; no celular, acima dele */
+.home .nome-topo {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  padding: 0 0.35rem;
-  border: 1px solid var(--color-rule-2);
-  border-radius: 99px;
-  background: rgb(var(--c-bg) / 0.78);
-  font-size: 0.875rem;
+  gap: 1rem 1.75rem;
 }
 
-.home .atalhos a {
-  display: flex;
+.home a.historia {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-width: 2.5rem;
-  height: 2.5rem;
-  padding-inline: 0.8rem;
-  color: var(--color-ink-dim);
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  font-weight: 600;
+  color: var(--color-accent);
   transition: color 0.15s;
 }
 
-.home .atalhos a:is(:hover, [aria-current]) {
+.home a.historia:hover {
   color: #fff;
 }
 
-.home .atalhos i {
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  background: var(--color-accent);
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.home .atalhos a[aria-current] i {
-  transform: scale(1.3);
-  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.25);
-}
-
-.home .atalhos .contato {
-  border-left: 1px solid var(--color-rule-2);
-  color: var(--color-ink);
+/* o menu fixo cobre o topo: quem chega por /#projetos ou /#contato não fica embaixo dele */
+.home :is(#projetos, #contato) {
+  scroll-margin-top: 4.5rem;
 }
 
 @media (width < 48rem) {
-  .home .atalhos span {
-    display: none;
+  .home .nome-topo {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   /* contatos numa linha só, para o rodapé caber numa tela */
@@ -267,13 +246,6 @@
 
   .home .final ul span span + span {
     display: none;
-  }
-}
-
-@media (width >= 48rem) {
-  .home .atalhos {
-    top: 1.5rem;
-    left: 1.5rem;
   }
 }
 
@@ -336,6 +308,16 @@ html:not([data-efeitos='desligado']):has(#planilha.ativo) #fundo {
     & .home .nome-pe {
       align-items: center;
       margin: 0;
+    }
+
+    & .home .nome-topo {
+      justify-content: center;
+    }
+
+    @media (width < 48rem) {
+      & .home .nome-topo {
+        align-items: center;
+      }
     }
 
     & .home .convite {

@@ -31,7 +31,10 @@ const LADO = 0.9; // corre até o resumo
 const PAUSA = 0.5; // resumo parado
 const SAI = 0.7; // resumo sai
 
-const atalhos = $$('.atalhos a', document);
+// o menu fixo (src/components/ui/Menu.astro), achado pelo endereço e não pela ordem:
+// assim "Sobre" nunca vira um atalho para projeto
+const linkProjetos = document.querySelector<HTMLAnchorElement>('.menu a[href="/#projetos"]');
+const linkContato = document.querySelector<HTMLAnchorElement>('.menu a[href="/#contato"]');
 
 const projetos = $$('.projeto', document).map((el, n) => {
   const legendas = $$('.legenda', el);
@@ -126,10 +129,17 @@ function progresso(y: number) {
   return 0.95 + 0.05 * trecho(y, contato, fim + 1);
 }
 
+function marcar(a: HTMLAnchorElement | null, sim: boolean) {
+  if (!a) return;
+  if (sim) a.setAttribute('aria-current', 'true');
+  else a.removeAttribute('aria-current');
+}
+
 function atualizar() {
   const y = window.scrollY;
   aqui = y > topoFinal - alt / 2 ? projetos.length : projetos.filter((p) => y > p.topo - alt * 0.3).length - 1;
-  atalhos.forEach((a, i) => (i === aqui ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  marcar(linkProjetos, aqui >= 0 && aqui < projetos.length);
+  marcar(linkContato, aqui >= projetos.length);
   fundo.progresso(progresso(y));
   if (!imersivo) return;
 
@@ -182,16 +192,37 @@ window.addEventListener('resize', () => {
 document.fonts.ready.then(() => agendar(true));
 new MutationObserver(() => agendar(true)).observe(raiz, { attributes: true, attributeFilter: ['data-efeitos', 'class'] });
 
-// atalho do topo: pula até o projeto e rola só o trecho em que ele sobe
-atalhos.forEach((a, i) =>
-  a.addEventListener('click', (e) => {
-    if (!imersivo) return;
+/** onde cada destino do menu fica, depois de as alturas estarem calculadas */
+function destino(alvo: 'projetos' | 'contato') {
+  const p = projetos[0];
+  if (alvo === 'contato' || !p) return imersivo ? raiz.scrollHeight : topoFinal;
+  return imersivo ? p.topo + alt * (SURGE[1] + 0.12) : p.topo;
+}
+
+// menu, já na home: no modo com rolagem, pula até perto e rola só o último trecho
+for (const [a, alvo] of [[linkProjetos, 'projetos'], [linkContato, 'contato']] as const) {
+  a?.addEventListener('click', (e) => {
+    if (!imersivo) return; // modo parado: a âncora comum resolve
     e.preventDefault();
-    const p = projetos[i];
-    window.scrollTo({ top: p ? p.topo : topoFinal - alt * 0.4, behavior: 'instant' });
-    window.scrollTo({ top: p ? p.topo + alt * (SURGE[1] + 0.12) : raiz.scrollHeight, behavior: 'smooth' });
-  }),
-);
+    history.replaceState(null, '', `#${alvo}`);
+    const perto = alvo === 'contato' || !projetos[0] ? topoFinal - alt * 0.4 : projetos[0].topo;
+    window.scrollTo({ top: perto, behavior: 'instant' });
+    window.scrollTo({ top: destino(alvo), behavior: 'smooth' });
+  });
+}
+
+// chegando de outra página por /#projetos ou /#contato: o navegador pula para a
+// âncora antes de o script esticar as seções; depois de medir, leva ao lugar certo
+const chegada = location.hash === '#projetos' ? 'projetos' : location.hash === '#contato' ? 'contato' : null;
+if (chegada) {
+  // modo parado: a própria âncora, que respeita o espaço do menu (scroll-margin)
+  const ir = () =>
+    imersivo
+      ? window.scrollTo({ top: destino(chegada), behavior: 'instant' })
+      : document.getElementById(chegada)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+  ir();
+  document.fonts.ready.then(() => requestAnimationFrame(ir));
+}
 
 // teclado: o link do resumo pode estar fora da tela; o foco leva a rolagem até ele
 document.addEventListener('focusin', (e) => {

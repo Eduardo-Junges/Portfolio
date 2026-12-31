@@ -1,0 +1,45 @@
+---
+/**
+ * A foto do Eduardo, ao lado do nome na abertura (acima dele no celular).
+ *
+ * Só aparece se existir `src/assets/foto.(jpg|jpeg|png|webp)`. Sem o arquivo, o
+ * componente não desenha nada, nem espaço vazio: não usa <Placeholder>, que
+ * derruba a publicação. A foto que entrar aqui tem de ser a cópia reduzida e sem
+ * dados de localização (o repositório é público); o original nunca entra.
+ */
+import { Image } from 'astro:assets';
+
+interface Props {
+  class?: string;
+}
+
+const arquivos = import.meta.glob<{ default: ImageMetadata }>('../../assets/foto.{jpg,jpeg,png,webp}', {
+  eager: true,
+});
+const foto = Object.values(arquivos)[0]?.default;
+---
+
+{
+  foto && (
+    <Image
+      src={foto}
+      alt="Foto de Eduardo Junges"
+      widths={[160, 320]}
+      sizes="(max-width: 767px) 6.5rem, 9rem"
+      loading="eager"
+      class:list={['foto', Astro.props.class]}
+    />
+  )
+}
+
+<style>
+  .foto {
+    flex: none;
+    width: clamp(6.5rem, 10vw, 9rem);
+    aspect-ratio: 1;
+    border: 1px solid var(--color-rule-3);
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 1rem 2.5rem -1rem #000;
+  }
+</style>

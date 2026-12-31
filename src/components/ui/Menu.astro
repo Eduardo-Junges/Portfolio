@@ -1,0 +1,78 @@
+---
+/**
+ * Menu fixo de todas as páginas: Projetos · Sobre · Contato, com o texto à vista
+ * também no celular. Substitui os pontinhos que levavam a cada projeto.
+ *
+ * Os endereços são absolutos (/#projetos, /#contato) para funcionarem de
+ * qualquer página. Na home, src/lib/rolagem.ts acha os links pelo endereço (não
+ * pela ordem), marca onde a pessoa está e, no modo com rolagem, leva ao ponto
+ * certo depois de calcular as alturas.
+ */
+const atual = Astro.url.pathname.replace(/\/$/, '') || '/';
+const itens = [
+  { href: '/#projetos', rotulo: 'Projetos' },
+  { href: '/sobre', rotulo: 'Sobre' },
+  { href: '/#contato', rotulo: 'Contato' },
+];
+---
+
+<nav class="menu" aria-label="Principal">
+  {
+    itens.map((i) => (
+      <a href={i.href} aria-current={i.href === atual ? 'page' : undefined}>
+        {i.rotulo}
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .menu {
+    display: flex;
+    align-items: center;
+    padding: 0 0.3rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: 99px;
+    background: rgb(var(--c-bg) / 0.82);
+    backdrop-filter: blur(6px);
+    font-size: 0.875rem;
+  }
+
+  .menu a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 2.5rem;
+    padding-inline: 0.85rem;
+    color: var(--color-ink-dim);
+    transition: color 0.15s;
+  }
+
+  .menu a:hover,
+  .menu a[aria-current] {
+    color: #fff;
+  }
+
+  /* onde a pessoa está: um traço azul embaixo do nome */
+  .menu a[aria-current]::after {
+    content: '';
+    position: absolute;
+    left: 0.85rem;
+    right: 0.85rem;
+    bottom: 0.45rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-accent);
+  }
+
+  @media (width < 24rem) {
+    .menu a {
+      padding-inline: 0.6rem;
+    }
+
+    .menu a[aria-current]::after {
+      left: 0.6rem;
+      right: 0.6rem;
+    }
+  }
+</style>
