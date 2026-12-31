@@ -10,6 +10,11 @@ export interface Passo {
   tela?: { arquivo: string; altura: number; alt: string };
   /** recorte da tela que salta para a frente, em px da imagem */
   lupa?: { x: number; y: number; w: number; h: number };
+  /**
+   * enquadramento no celular, em px da imagem: onde começa e que largura cabe na
+   * moldura. Sem isto, usa o recorte da lupa (o número principal) com folga.
+   */
+  celular?: { x: number; y: number; w: number };
   /** quanto de rolagem o passo ocupa (1 = padrão) */
   peso?: number;
 }
@@ -71,25 +76,26 @@ export const VIAGEM: Record<string, Viagem> = {
         titulo: 'Os extratos chegam sozinhos',
         texto: 'Contas, cartões e investimentos lado a lado, e um card para cada painel.',
         tela: { arquivo: 'an-dashboard', altura: 881, alt: 'Dashboard do Nexus Analytics com contas, cartões, investimentos, alertas e os cards dos painéis' },
-        lupa: { x: 511, y: 75, w: 413, h: 143 },
+        lupa: { x: 521, y: 88, w: 406, h: 155 },
+        celular: { x: 100, y: 80, w: 430 },
       },
       {
         titulo: 'Despesas: pra onde foi',
         texto: 'Conta e cartão somados, por categoria e subcategoria, contra a mediana.',
         tela: { arquivo: 'an-despesas', altura: 850, alt: 'Painel Despesas' },
-        lupa: { x: 104, y: 129, w: 368, h: 172 },
+        lupa: { x: 122, y: 153, w: 362, h: 188 },
       },
       {
         titulo: 'Investimentos: quanto já rende',
         texto: 'Aportes e retiradas mês a mês, proventos de cada ativo e a evolução do patrimônio.',
         tela: { arquivo: 'an-investimentos', altura: 952, alt: 'Painel Investimentos' },
-        lupa: { x: 104, y: 129, w: 330, h: 172 },
+        lupa: { x: 122, y: 153, w: 324, h: 162 },
       },
       {
         titulo: 'Projeções: o que vem pela frente',
         texto: 'Seis meses de saldo e as próximas 13 semanas de caixa. É estimativa, não promessa.',
         tela: { arquivo: 'an-projecoes', altura: 864, alt: 'Painel Projeções' },
-        lupa: { x: 104, y: 129, w: 366, h: 166 },
+        lupa: { x: 122, y: 153, w: 361, h: 163 },
       },
     ],
     frase: 'Nada sai do meu computador sem eu pedir.',

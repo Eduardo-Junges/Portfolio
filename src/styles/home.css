@@ -487,11 +487,15 @@ html:not([data-efeitos='desligado']):has(#planilha.ativo) #fundo {
         border-width: 0.35rem;
       }
 
-      /* tela de computador no celular: ampliada, e a rolagem passeia por ela */
+      /* tela de computador no celular: um recorte próprio, ampliado no número
+         principal (src/components/ui/ProjetoCena.astro), e a rolagem desce um pouco */
       & .home .tela img {
-        width: 215%;
+        width: calc(1360 / var(--fw) * 100%);
         max-width: none;
-        transform: translateX(calc((0.12 + var(--p) * 0.88) * -53.5%));
+        transform: translate(
+          calc(var(--fx) * -100% / 1360),
+          calc((var(--fy) + var(--p) * var(--py)) * -100% / var(--alt))
+        );
       }
 
       & .home .lupa {
