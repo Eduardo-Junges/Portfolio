@@ -1,7 +1,7 @@
 # Portfólio — Eduardo Junges
 
-Site estático que funciona como **índice de projetos**. A unidade é o projeto, não a pessoa:
-a home lista o que foi construído, `/sobre` é uma página curta de contexto.
+Site estático de apresentação do Eduardo: a home abre com quem ele é e segue pelos projetos
+(Nexus Analytics primeiro); `/sobre` conta a trajetória.
 
 ## Rodar
 
@@ -117,14 +117,16 @@ campo. Isso é a regra "nada inventado" funcionando — não é bug.
 
 ## Design system
 
-Tokens em duas camadas: RGB cru em `:root` (`--c-accent: 91 155 213`) e consumo semântico via
+Tokens em duas camadas: RGB cru em `:root` (`--c-accent: 86 147 247`) e consumo semântico via
 `@theme inline`. Guardar sem `rgb()` permite gerar qualquer opacidade sem redeclarar a cor.
 
-Paleta cianotipia — azul-tinta profundo, texto gelo, âmbar para métricas. Dark é o padrão;
-light disponível no toggle e respeitando `prefers-color-scheme`.
+Fundo escuro e **uma cor só** de destaque (azul), com um tom claro dela e um vermelho
+reservado a risco. Atrás da home, um canvas leve (`src/lib/fundo.ts`) faz uma planilha virar
+gráfico conforme a rolagem; ele respeita "reduzir movimento" e o botão de pausar.
+`npm run contraste` mede todo texto contra o ponto mais claro desse fundo.
 
 O vocabulário visual é de **desenho técnico**: linhas de 1px sempre funcionais, labels em mono
 maiúsculo e o componente `<Cota>` — a assinatura do site, usada só onde existe um número real
 para medir.
 
-Deliberadamente fora: grid decorativo de fundo, gradientes em botões, glow colorido.
+Deliberadamente fora: gradientes em botões, glow colorido, mais de uma cor de destaque.

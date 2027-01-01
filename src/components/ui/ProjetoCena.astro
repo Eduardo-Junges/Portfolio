@@ -64,8 +64,8 @@ function recorte(s: (typeof v.passos)[number], altura: number) {
           <div class="visor">
             <div class="aparelho">
               {v.ilustracao === 'cobranca' && <IlustracaoCobranca />}
-              {v.passos.map((s) => s.tela && (
-                <div class="tela" style={`--extra:${(1 - 850 / s.tela.altura) * 100};${recorte(s, s.tela.altura)}`}>
+              {v.passos.map((s, i) => s.tela && (
+                <div class:list={['tela', i >= 2 && 'adiante']} style={`--extra:${(1 - 850 / s.tela.altura) * 100};${recorte(s, s.tela.altura)}`}>
                   <img src={`/telas/${s.tela.arquivo}.webp`} width="1360" height={s.tela.altura} alt={`${s.tela.alt} (dados fictícios)`} loading="lazy" decoding="async" />
                 </div>
               ))}

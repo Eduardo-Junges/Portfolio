@@ -71,7 +71,10 @@ function medir() {
   }
   if (!imersivo) {
     nome.style.cssText = convite.style.cssText = '';
-    projetos.forEach((p) => (p.pista.style.cssText = ''));
+    projetos.forEach((p) => {
+      p.pista.style.cssText = '';
+      p.telas.forEach((t) => (t.style.display = ''));
+    });
   }
   alt = imersivo ? palco.offsetHeight : window.innerHeight;
   larg = raiz.clientWidth;
@@ -105,11 +108,17 @@ function desenhar(p: (typeof projetos)[number], h: number) {
   por(p.pista, '--s', s);
   p.legendas.forEach((el, i) => por(el, '--d', i - s));
   p.telas.forEach((el, i) => {
+    // as telas ficam empilhadas na moldura, e o "lazy" traria todas de uma vez:
+    // só existe a que está em cena e a próxima; as outras entram quando chegar a vez
+    // (as de .adiante já começam fora pelo CSS, antes de este script rodar)
+    el.style.display = i - s > 1.5 ? 'none' : 'block';
     por(el, '--d', i - s);
     por(el, '--p', suave(limitar((k - i) / (1 - TROCA))));
   });
   p.lupas.forEach((el) => {
     const i = Number(el.dataset.passo);
+    // a ampliação usa a mesma foto da tela: liga junto com ela, não antes
+    if (p.carregou && !el.style.backgroundImage && i - s <= 1.5) el.style.backgroundImage = `url(${el.dataset.fundo})`;
     por(el, '--l', suave(trecho(k - i, 0.08, 0.34)) * (1 - trecho(Math.abs(s - i), 0, 0.4)));
   });
   p.acende.forEach((el) => el.classList.toggle('aceso', k >= Number(el.dataset.acende)));
@@ -153,11 +162,8 @@ function atualizar() {
 
   projetos.forEach((p) => {
     // a ampliação carrega a foto pelo CSS, que o "lazy" das imagens não alcança:
-    // só liga quando o projeto está a menos de duas telas
-    if (!p.carregou && y > p.topo - alt * 2) {
-      p.carregou = true;
-      p.lupas.forEach((l) => (l.style.backgroundImage = `url(${l.dataset.fundo})`));
-    }
+    // só liga quando o projeto está a menos de duas telas (e a tela dela, perto: desenhar)
+    if (y > p.topo - alt * 2) p.carregou = true;
     desenhar(p, (y - p.topo) / alt);
   });
 }

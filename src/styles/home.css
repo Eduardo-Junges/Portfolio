@@ -399,6 +399,11 @@ html:not([data-efeitos='desligado']):has(#planilha.ativo) #fundo {
       opacity: calc(1 + min(var(--d), 0) * 0.6);
     }
 
+    /* da terceira tela em diante, nem carrega antes da hora (src/lib/rolagem.ts mostra) */
+    & .home .tela.adiante {
+      display: none;
+    }
+
     & .home .tela img {
       border-radius: 0;
       transform: translateY(calc(var(--p) * var(--extra) * -1%));
